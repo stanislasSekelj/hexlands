@@ -124,21 +124,38 @@ export function TheftScene({ theft, thief, victim, onDone }: { theft: Theft; thi
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let skipped = false;
     let dead = false;
-    /** A motion: instant when motion is reduced or the scene is skipped. */
+    let release = () => {};
+    const skipping = new Promise<void>((r) => (release = r));
+    /**
+     * A motion: instant when motion is reduced or the scene is skipped. A skipped one is
+     * finished at once, which needs no frame drawn, so it ends in a tab nobody is looking at too.
+     */
     const play = (node: Element | null, frames: Keyframe[], ms: number, easing = 'ease', delay = 0) => {
       if (!node) return Promise.resolve();
       const quick = reduced || skipped;
-      return node.animate(frames, { duration: quick ? 1 : ms, delay: quick ? 0 : delay, easing, fill: 'both' }).finished.then(
+      const motion = node.animate(frames, { duration: quick ? 1 : ms, delay: quick ? 0 : delay, easing, fill: 'both' });
+      if (skipped) motion.finish();
+      return motion.finished.then(
         () => {},
         () => {},
       );
     };
-    /** A pause to look at something: kept when motion is reduced, dropped when skipped. */
-    const hold = (ms: number) => new Promise<void>((r) => setTimeout(r, skipped ? 0 : ms));
+    /** A pause to look at something: kept when motion is reduced, cut short when skipped. */
+    const hold = (ms: number) => (skipped ? Promise.resolve() : Promise.race([new Promise<void>((r) => setTimeout(r, ms)), skipping]));
     skip.current = () => {
+      if (skipped) return;
       skipped = true;
-      for (const a of el.getAnimations({ subtree: true })) a.finish();
+      release();
+      // The scene's own motions jump to their end. A looping one (a glow, a flicker) has no end, and finish() would throw.
+      for (const a of el.getAnimations({ subtree: true })) if (a.effect?.getComputedTiming().endTime !== Infinity) a.finish();
     };
+    // A theft played out in a tab nobody is looking at would never end, since its motions only run
+    // while the page is drawn, and the moves after it would wait. One the player only watches is skipped.
+    const unseen = () => {
+      if (document.hidden && theft.mode === 'taken') skip.current();
+    };
+    document.addEventListener('visibilitychange', unseen);
+    unseen();
     const { pivot, angles, theta, away, card } = lay;
     const placed = (a: number) => `rotate(${a}deg)`;
     const armAt = (p: Pt, d: number) => `${tf(p)} rotate(${theta}deg) translateY(${d}px)`;
@@ -234,6 +251,7 @@ export function TheftScene({ theft, thief, victim, onDone }: { theft: Theft; thi
     });
     return () => {
       dead = true;
+      document.removeEventListener('visibilitychange', unseen);
       pick.current?.(-1);
     };
   }, [lay, theft, thief.name, victim.name]);
