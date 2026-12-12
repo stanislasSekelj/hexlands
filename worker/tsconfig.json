@@ -1,0 +1,19 @@
+{
+  // The relay runs on Cloudflare, not in a browser: it is checked on its own,
+  // against the types that "npx wrangler types worker/env.d.ts" writes.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "types": []
+  },
+  "include": ["relay.ts", "env.d.ts"]
+}

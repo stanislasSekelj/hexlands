@@ -1,0 +1,23 @@
+# Dependencies and build output
+node_modules/
+dist/
+
+# Wrangler's local state (rooms from `npm run worker`) and Cloudflare credentials
+.wrangler/
+.dev.vars*
+.env
+.env.*
+
+# Editor, OS and tool folders
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+
+# Working notes kept out of the public repo
+research_notes/
+reports/
+design/
+SFX.md

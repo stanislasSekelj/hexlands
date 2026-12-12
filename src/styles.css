@@ -1,0 +1,1689 @@
+/* Hexlands game screen: a candlelit table, the board on it, and a paper ledger
+   written in iron-gall ink beside it. Coven colors are light on the board and
+   ink on paper; there are no panels, badges or glowing borders. */
+:root {
+  --paper: #dacdb1;
+  --ink: #2b1d15;
+  --ink-2: #6a5444;
+  --ink-3: #9a8570;
+  --rule: rgba(88, 58, 34, 0.26);
+  --blood-ink: #8a2318;
+  --gold-ink: #74520f;
+  --player: #b9984a;
+  --player-ink: #2b1d15;
+  font-family: 'IM Fell English', Georgia, serif;
+  color: var(--ink);
+  background: #0b0607;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: #0b0607;
+  font-size: 16px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: 'Grenze Gotisch', serif;
+  margin: 0;
+  font-weight: 600;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+
+input {
+  font: inherit;
+  background: #0d0b12;
+  color: inherit;
+  border: 1px solid #33223a;
+  border-radius: 4px;
+  padding: 6px 8px;
+}
+
+/* ── Paper and ink ─────────────────────────────────── */
+.paper {
+  color: var(--ink);
+  background-color: var(--paper);
+  /* Fine fibres tile; the larger stains are gradients so no tile seam shows. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.33 0 0 0 0 0.22 0 0 0 0 0.12 0.7 0 0 0 -0.28'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 60% 40% at 18% 28%, rgba(146, 104, 58, 0.14), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 80% 72%, rgba(146, 104, 58, 0.12), transparent 70%),
+    radial-gradient(ellipse 45% 30% at 62% 12%, rgba(255, 249, 232, 0.28), transparent 70%),
+    radial-gradient(ellipse 40% 30% at 30% 88%, rgba(255, 249, 232, 0.2), transparent 70%);
+  box-shadow: inset 0 0 70px rgba(120, 78, 38, 0.38), inset 0 0 8px rgba(100, 64, 34, 0.5);
+}
+.faded {
+  color: var(--ink-2);
+  font-style: italic;
+}
+.paper button {
+  color: var(--ink);
+  font-size: 1.05rem;
+  padding: 3px 2px;
+  text-decoration: underline;
+  text-decoration-color: var(--ink-3);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: background 0.15s, transform 0.15s, text-decoration-color 0.15s;
+}
+.paper button:hover:not(:disabled) {
+  text-decoration-color: var(--ink);
+}
+.paper button:disabled {
+  opacity: 0.38;
+}
+.paper button:focus-visible {
+  outline: 1.5px dashed var(--ink);
+  outline-offset: 3px;
+}
+/* The one dark thing on the page: an ink-soaked slip for the action that moves the game on. */
+.paper button.primary {
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 1.3rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--paper);
+  background: var(--ink);
+  padding: 5px 22px 7px;
+  clip-path: polygon(1% 12%, 5% 0, 96% 5%, 100% 30%, 99% 90%, 94% 100%, 3% 95%, 0 70%);
+}
+.paper button.primary:hover:not(:disabled) {
+  background: #47301f;
+  transform: translateY(-1px);
+}
+.paper button.big {
+  font-size: 1.55rem;
+  padding: 6px 32px 8px;
+}
+
+.row {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.row.end {
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+}
+.who-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── Game layout ───────────────────────────────────── */
+.game {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr clamp(340px, 25vw, 420px);
+  height: 100vh;
+  overflow: hidden;
+}
+.board-area {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+}
+/* The board is three stacked layers of one size: a still slab that casts the
+   shadow on the table, the moving fog, and the island with its pieces. */
+.board-stack {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  max-height: calc(100vh - 24px);
+}
+.board-stack > svg,
+.board-stack > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.board-slab,
+.abyss-fog {
+  pointer-events: none;
+}
+.board-slab {
+  filter: drop-shadow(0 22px 36px rgba(0, 0, 0, 0.85));
+}
+.board {
+  /* The island's shadow falls on the fog. */
+  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.8));
+}
+.dice-layer {
+  position: absolute;
+  inset: 0;
+  /* Above the board (2) and the hands, below notes (10) and the toast (20). */
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.dice-layer.shown {
+  opacity: 1;
+  transition: opacity 0.1s;
+}
+
+/* ── The ledger ────────────────────────────────────── */
+.ledger-wrap {
+  position: relative;
+  z-index: 3;
+  min-height: 0;
+  display: flex;
+  padding: 18px 18px 18px 4px;
+  filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.7)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
+}
+.ledger {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden; /* the price list's hover band reaches into the margin */
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 16px 26px 24px;
+  clip-path: polygon(0.6% 0.4%, 30% 0, 62% 0.3%, 99.4% 0, 100% 26%, 99.5% 52%, 100% 78%, 99.6% 100%, 70% 99.6%, 38% 100%, 0 99.7%, 0.5% 70%, 0 40%, 0.4% 12%);
+  scrollbar-width: thin;
+  scrollbar-color: #9a8064 transparent;
+}
+.ledger h3 {
+  font-size: 1.3rem;
+  margin-bottom: 6px;
+}
+
+.ledger-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: -10px;
+}
+.folio {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-style: italic;
+  color: var(--ink-2);
+}
+.fog-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.fog-tally {
+  fill: none;
+  stroke-linecap: round;
+}
+.fog-tally .made {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.fog-tally .to-come {
+  stroke: var(--ink-3);
+  stroke-width: 0.9;
+  stroke-opacity: 0.45;
+}
+.fog-closed {
+  margin: -8px 0 0;
+  font-style: italic;
+  color: var(--blood-ink);
+}
+/* In a room: its code, which copies the invitation, and word of anyone who is away. */
+.room-line {
+  margin: -8px 0 0;
+  font-style: italic;
+  color: var(--ink-2);
+}
+.paper .room-line button {
+  font-style: normal;
+  letter-spacing: 0.06em;
+  padding: 0 1px;
+}
+.tools {
+  display: flex;
+  gap: 4px;
+}
+.paper button.tool {
+  color: var(--ink-2);
+  line-height: 0;
+  padding: 5px;
+  border-radius: 50%;
+}
+.paper button.tool:hover:not(:disabled) {
+  color: var(--ink);
+  background: rgba(90, 60, 30, 0.12);
+}
+.paper button.tool[aria-expanded='true'] {
+  color: var(--ink);
+  background: rgba(90, 60, 30, 0.16);
+}
+
+/* Sound settings: two ruled lines with a slider each, under the tools. */
+.sound-settings {
+  margin: -4px 0 -6px;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 8px;
+}
+.sound-settings p {
+  margin: 0 0 4px;
+  font-style: italic;
+}
+.volume-row {
+  display: grid;
+  grid-template-columns: 4.5em minmax(0, 1fr) 2.2em;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  border-bottom: 1px dotted var(--rule);
+}
+.volume-row input[type='range'] {
+  width: 100%;
+  accent-color: var(--ink);
+}
+.volume-value {
+  text-align: right;
+  font-variant-numeric: oldstyle-nums;
+  color: var(--ink-2);
+}
+.volume-row.hum-row {
+  grid-template-columns: auto minmax(0, 1fr);
+  border-bottom: 0;
+  font-style: italic;
+  color: var(--ink-2);
+}
+.volume-row.hum-row input {
+  accent-color: var(--ink);
+}
+
+.turn-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.turn-who h2 {
+  font-size: 1.9rem;
+  line-height: 1;
+}
+.turn-coven {
+  font-style: italic;
+  color: var(--ink-2);
+  margin-top: 4px;
+}
+.turn-points {
+  margin-left: auto;
+  text-align: center;
+  line-height: 1;
+}
+.turn-points b {
+  display: block;
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 2.3rem;
+  font-weight: 600;
+}
+.turn-points span {
+  white-space: nowrap;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--ink-2);
+}
+.hint {
+  font-style: italic;
+  font-size: 1.08rem;
+  color: var(--ink-2);
+  margin: -8px 0 0;
+}
+
+.ledger-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.ledger-actions button:not(.primary) ~ .primary {
+  margin-left: auto;
+}
+
+/* Building reads like a price list: name, dotted leader, what it costs. */
+.price-list {
+  display: flex;
+  flex-direction: column;
+  margin: -6px -6px 0;
+}
+.paper button.price-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 6px;
+  text-align: left;
+  text-decoration: none;
+}
+.paper button.price-row:hover:not(:disabled) {
+  background: rgba(90, 60, 30, 0.09);
+}
+.price-name {
+  position: relative;
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 1.28rem;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.price-name .faded {
+  font-family: 'IM Fell English', Georgia, serif;
+  font-size: 0.9rem;
+}
+.leader {
+  flex: 1;
+  min-width: 14px;
+  margin-bottom: 6px;
+  border-bottom: 2px dotted var(--ink-3);
+}
+.cost {
+  display: inline-flex;
+  gap: 1px;
+  padding-bottom: 2px;
+}
+/* The chosen piece gets circled in the player's ink. */
+.price-row.selected .price-name::after {
+  content: '';
+  position: absolute;
+  inset: -5px -11px -4px -9px;
+  border: 1.8px solid var(--player-ink);
+  border-radius: 52% 48% 55% 45% / 60% 50% 50% 40%;
+  transform: rotate(-2deg);
+}
+
+.hand-line {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+.hand-line li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 1.35rem;
+}
+.hand-line li.none {
+  opacity: 0.32;
+}
+.scroll-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.scroll-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.scroll-list .qty {
+  min-width: 1.1em;
+  text-align: right;
+  font-size: 1.15rem;
+}
+.scroll-name {
+  flex: 1;
+  font-style: italic;
+}
+.potion-list li {
+  align-items: center;
+}
+.effects {
+  margin: 8px 0 0;
+  font-style: italic;
+  line-height: 1.35;
+  color: var(--gold-ink);
+}
+.power {
+  margin: 10px 0 0;
+  line-height: 1.42;
+}
+.power b {
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 1.12rem;
+}
+
+/* The players, kept like a scoresheet: ruled rows, a pointing hand for the turn. */
+.scoresheet {
+  width: 100%;
+  border-collapse: collapse;
+}
+.scoresheet th {
+  color: var(--ink-2);
+  font-weight: normal;
+  padding: 0 2px 4px;
+  border-bottom: 1.5px solid var(--ink-2);
+}
+.scoresheet td {
+  padding: 6px 2px;
+  border-bottom: 1px solid var(--rule);
+}
+.scoresheet .who {
+  text-align: left;
+  width: 100%;
+}
+.scoresheet .num {
+  text-align: center;
+  font-size: 1.08rem;
+  min-width: 1.35em;
+}
+.scoresheet .hand-col {
+  width: 24px;
+  padding: 0 2px 0 0;
+  color: var(--player-ink);
+}
+.who-name {
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 1.18rem;
+}
+.awards {
+  display: block;
+  margin: 2px 0 0 34px;
+  font-style: italic;
+  font-size: 0.86rem;
+  color: var(--gold-ink);
+}
+/* The pact a player holds, under their name: a word to press, which opens the note that lists them all. */
+.paper button.pact-note {
+  display: block;
+  margin: 0 0 0 34px;
+  padding: 0;
+  font-size: 0.92rem;
+  line-height: 1.25;
+  color: var(--ink-2);
+  text-align: left;
+  white-space: nowrap;
+  text-decoration-style: dotted;
+}
+.paper button.pact-note:hover {
+  color: var(--ink);
+}
+/* A rival's pact, unread: the same line of the scoresheet, with nothing to open. */
+/* What a pact changes at the Cauldron: a warning before the first potion, one-card brewing, a card to boil. */
+.modal .pact-warning {
+  margin: 0 0 10px;
+  font-style: italic;
+  color: var(--blood-ink);
+}
+.recipe-buy .brew-for {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.modal .boil {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+.modal .boil p {
+  margin: 0 0 8px;
+}
+
+.pact-note.sealed {
+  display: block;
+  margin: 0 0 0 34px;
+  font-size: 0.92rem;
+  font-style: italic;
+  line-height: 1.25;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+/* The pact each player held, turned face up beside their name in the final count. */
+.tally .tally-pact {
+  font-size: 0.92rem;
+  font-style: italic;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+/* The note that lists every pact: ruled lines, as on the scoresheet. */
+.pact-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pact-list li {
+  padding: 9px 0 10px;
+  border-bottom: 1px solid var(--rule);
+}
+.pact-list li:first-child {
+  border-top: 1.5px solid var(--ink-2);
+}
+.modal .pact-list p {
+  margin: 3px 0 0 34px;
+}
+.pact-list b {
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 1.12rem;
+}
+
+.log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.96rem;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+.log li {
+  padding: 2px 0;
+}
+/* Newest first, so a turn's opening line closes its group. */
+.log li.turnStart {
+  color: var(--ink);
+  font-style: italic;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--rule);
+}
+.log li.power,
+.log li.award,
+.log li.win {
+  color: var(--gold-ink);
+}
+.log li.drink {
+  color: var(--gold-ink);
+}
+.log li.fogEnd {
+  color: var(--gold-ink);
+}
+.log li.fogClosed,
+.log li.shadeMoved,
+.log li.steal,
+.log li.inkTheft,
+.log li.discard {
+  color: var(--blood-ink);
+}
+
+/* ── Board interaction ─────────────────────────────── */
+.target-vertex,
+.target-edge,
+.target-hex {
+  cursor: pointer;
+}
+.target-vertex-ring {
+  animation: breathe 2.6s ease-in-out infinite;
+  transition: opacity 0.15s;
+}
+.target-vertex-ghost {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.target-vertex:hover .target-vertex-ring {
+  opacity: 0;
+  animation: none;
+}
+.target-vertex:hover .target-vertex-ghost {
+  opacity: 0.75;
+}
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+.target-edge-line {
+  animation: flow 0.8s linear infinite;
+  opacity: 0.8;
+}
+.target-edge:hover .target-edge-line {
+  opacity: 1;
+  stroke-width: 7;
+}
+.target-hex {
+  fill: rgba(255, 60, 40, 0.06);
+  stroke: rgba(255, 90, 60, 0.6);
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+}
+.target-hex:hover {
+  fill: rgba(255, 60, 40, 0.22);
+}
+/* The rolled number: a gold flare, then a quiet ring for the rest of the turn. */
+.lit {
+  opacity: 0.4;
+  animation: lit 2.8s ease-out both;
+}
+.shade-lantern {
+  animation: lantern 3.4s ease-in-out infinite;
+}
+@keyframes lantern {
+  0%, 100% { opacity: 1; }
+  30% { opacity: 0.78; }
+  38% { opacity: 0.95; }
+  64% { opacity: 0.84; }
+}
+
+@keyframes pulse {
+  50% {
+    transform: scale(1.35);
+    opacity: 0.7;
+  }
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -9;
+  }
+}
+@keyframes lit {
+  0% {
+    opacity: 1;
+    filter: drop-shadow(0 0 10px #f3c969);
+  }
+  100% {
+    opacity: 0.4;
+  }
+}
+
+
+/* ── Notes and slips ───────────────────────────────── */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  background: rgba(6, 3, 4, 0.5);
+}
+.modal-holder {
+  width: min(460px, 92%);
+  filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.75));
+}
+.modal-holder.wide {
+  width: min(640px, 94%);
+}
+.modal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px 30px 26px;
+  clip-path: polygon(0.8% 1.5%, 35% 0, 70% 1%, 99.2% 0, 100% 40%, 99.4% 98%, 60% 100%, 22% 98.8%, 0 100%, 0.5% 55%);
+}
+.modal-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.7rem;
+}
+.modal p {
+  margin: 0;
+  line-height: 1.42;
+}
+.modal .big {
+  font-size: 1.5rem;
+}
+.modal ol {
+  margin: 0;
+  padding-left: 1.4em;
+  line-height: 1.5;
+}
+.winners {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.winners p {
+  margin-left: 4px;
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+.winners b {
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 1.7rem;
+  font-weight: normal;
+}
+/* The final count, written into the ledger one line at a time. */
+.tally {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 4px;
+}
+.tally th {
+  padding: 0 4px 5px;
+  font-weight: normal;
+  font-size: 0.86rem;
+  line-height: 1.15;
+  color: var(--ink-2);
+  text-align: center;
+  vertical-align: bottom;
+  border-bottom: 1.5px solid var(--ink-2);
+}
+.tally td {
+  padding: 7px 4px;
+  border-bottom: 1px solid var(--rule);
+}
+.tally .who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+.tally .num {
+  text-align: center;
+  font-size: 1.12rem;
+}
+.tally .nil {
+  color: var(--ink-3);
+}
+.tally .relics {
+  color: var(--gold-ink);
+}
+.tally .total {
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 1.45rem;
+}
+.tally tr.won .total {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+.tally tbody tr {
+  animation: ink-in 0.7s ease-out both;
+  animation-delay: calc(0.5s + var(--i) * 0.45s);
+}
+@keyframes ink-in {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+.resource-buttons {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+.paper .resource-buttons button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 10px 2px 8px;
+  font-size: 0.85rem;
+  text-decoration: none;
+  border-radius: 48% 52% 46% 54% / 50% 46% 54% 50%;
+}
+.paper .resource-buttons button:hover:not(:disabled) {
+  background: rgba(90, 60, 30, 0.11);
+}
+.paper .resource-buttons button.selected {
+  box-shadow: inset 0 0 0 1.8px var(--player-ink);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 1.05rem;
+}
+.chip.dim {
+  opacity: 0.35;
+}
+.chip-n {
+  min-width: 0.7em;
+}
+.inline-bag {
+  display: inline-flex;
+  gap: 8px;
+}
+.bag-editor {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.bag-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.bag-cell .chip {
+  font-size: 1.2rem;
+}
+.steppers {
+  display: flex;
+  gap: 4px;
+}
+.paper .steppers button {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  line-height: 1;
+  text-decoration: none;
+  border: 1.4px solid var(--ink-3);
+  border-radius: 50%;
+}
+.paper .steppers button:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+.tabs {
+  display: flex;
+  gap: 22px;
+  border-bottom: 1px solid var(--rule);
+}
+.paper .tabs button {
+  padding: 4px 0 6px;
+  text-decoration: none;
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 1.2rem;
+  color: var(--ink-2);
+}
+.paper .tabs button.active {
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--ink);
+}
+.offer-row {
+  justify-content: space-between;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.status {
+  font-style: italic;
+  color: var(--ink-2);
+}
+.status.accepted {
+  color: #2f5f22;
+}
+.status.declined {
+  color: var(--blood-ink);
+}
+.recipes {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+.recipe {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  grid-template-areas:
+    'vial name buy'
+    'vial text text';
+  align-items: center;
+  gap: 2px 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.recipe > svg {
+  grid-area: vial;
+  align-self: start;
+}
+.recipe-name {
+  grid-area: name;
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 1.22rem;
+  font-weight: normal;
+}
+.recipe-buy {
+  grid-area: buy;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.recipe-text {
+  grid-area: text;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+.ink-rival {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.ink-hand {
+  display: flex;
+  gap: 4px;
+}
+.paper .ink-hand button {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 8px;
+  font-size: 1.05rem;
+  text-decoration: none;
+  border-radius: 48% 52% 46% 54% / 50% 46% 54% 50%;
+}
+.paper .ink-hand button:hover {
+  background: rgba(90, 60, 30, 0.12);
+}
+.paper button.victim {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 4px;
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule);
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 1.2rem;
+}
+.paper button.victim .faded {
+  margin-left: auto;
+  font-family: 'IM Fell English', Georgia, serif;
+  font-size: 0.95rem;
+}
+.paper button.victim:hover {
+  background: rgba(90, 60, 30, 0.1);
+}
+.toast {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  z-index: 20;
+  transform: translateX(-50%) rotate(-1deg);
+  padding: 8px 20px;
+  font-style: italic;
+  color: var(--blood-ink);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.6), inset 0 0 30px rgba(120, 78, 38, 0.35);
+}
+
+/* ── The table ─────────────────────────────────────── */
+.board-area {
+  overflow: hidden;
+  /* clip, unlike hidden, can't be scrolled: focusing a button in a note used to
+     slide the whole table sideways, since the hands reach past the edge. */
+  overflow: clip;
+  container-type: size;
+  --hand-w: clamp(90px, 24cqmin, 240px);
+}
+.table-surface {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+.candle-pool {
+  animation: candle 7s ease-in-out infinite;
+}
+@keyframes candle {
+  0%, 100% { opacity: 1; }
+  23% { opacity: 0.86; }
+  31% { opacity: 0.97; }
+  58% { opacity: 0.9; }
+  74% { opacity: 1; }
+  80% { opacity: 0.88; }
+}
+
+/* Players' hands reach in from the corners, seated clockwise in turn order. */
+.seats {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.seat {
+  position: absolute;
+  --rot: 45deg;
+}
+.seat:nth-child(1) { left: 0; bottom: 0; --rot: 45deg; }
+.seat:nth-child(2) { left: 0; top: 0; --rot: 135deg; }
+.seat:nth-child(3) { right: 0; top: 0; --rot: 225deg; }
+.seat:nth-child(4) { right: 0; bottom: 0; --rot: 315deg; }
+/* With two players they face each other across the table. */
+.seats-2 .seat:nth-child(2) { left: auto; right: 0; top: 0; --rot: 225deg; }
+
+.hand-arm {
+  position: absolute;
+  width: var(--hand-w);
+  height: calc(var(--hand-w) * 1.5);
+  left: calc(var(--hand-w) * -0.5);
+  bottom: calc(var(--hand-w) * -0.22);
+  transform-origin: 50% 100%;
+  transform: rotate(var(--rot)) translateY(12%);
+  filter: brightness(0.32) saturate(0.55);
+  transition: transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1), filter 0.9s ease, opacity 0.5s ease;
+}
+/* Out over the table in a theft scene: the seat is left empty until it returns. */
+.seat.away .hand-arm {
+  transform: rotate(var(--rot)) translateY(70%);
+  opacity: 0;
+}
+.seat:nth-child(2) .hand-arm,
+.seat:nth-child(3) .hand-arm,
+.seats-2 .seat:nth-child(2) .hand-arm {
+  bottom: auto;
+  top: calc(var(--hand-w) * -1.72);
+}
+.seat:nth-child(3) .hand-arm,
+.seat:nth-child(4) .hand-arm,
+.seats-2 .seat:nth-child(2) .hand-arm {
+  left: auto;
+  right: calc(var(--hand-w) * -0.5);
+}
+.seat.active .hand-arm {
+  transform: rotate(var(--rot)) translateY(0);
+  filter: brightness(1) saturate(1) drop-shadow(0 0 22px color-mix(in srgb, var(--c) 45%, transparent));
+}
+/* The cards a player holds, face down in a fan under their hand (SeatFan in
+   table/Cards.tsx), so anyone can count them. */
+.seat-fan {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.55));
+}
+.seat-card {
+  transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.coven-hand {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  /* Cast on the table. In the hand's own frame, so at every seat it falls away
+     from the candle by the board, toward the sleeve. */
+  filter: drop-shadow(0 7px 6px rgba(0, 0, 0, 0.6));
+}
+.coven-hand .finger {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.coven-hand .trim {
+  opacity: 0.55;
+  transition: opacity 0.9s;
+}
+.seat.active .coven-hand .trim {
+  opacity: 1;
+  filter: drop-shadow(0 0 3px var(--c));
+}
+/* The player whose turn it is drums their fingers on the table. */
+.seat.active .finger {
+  animation: drum 2.8s ease-in-out infinite;
+}
+.seat.active .f-pinky { animation-delay: 0s; }
+.seat.active .f-ring { animation-delay: 0.11s; }
+.seat.active .f-middle { animation-delay: 0.22s; }
+.seat.active .f-index { animation-delay: 0.33s; }
+@keyframes drum {
+  0%, 30%, 100% { transform: scaleY(1); }
+  8% { transform: scaleY(0.84); }
+  16% { transform: scaleY(1); }
+}
+
+/* A theft played out over the table (table/TheftScene.tsx). Above the dice
+   (5), below notes (10) and the toast (20). */
+.theft-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  overflow: hidden;
+}
+.theft-scene.taken {
+  cursor: pointer;
+}
+.theft-scrim {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(ellipse 75% 65% at 50% 50%, rgba(12, 6, 14, 0.58), rgba(5, 2, 7, 0.88));
+}
+.theft-held,
+.theft-fan,
+.theft-reach,
+.theft-loose {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.theft-fan {
+  z-index: 1;
+}
+.theft-reach {
+  z-index: 2;
+}
+.theft-hand {
+  position: absolute;
+  z-index: 2;
+}
+/* The hand's box is far bigger than the hand and lies over the card tops:
+   only the hand itself may stand between the pointer and a card. */
+.theft-hand,
+.theft-hand svg {
+  pointer-events: none;
+}
+.theft-hand > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* The sleeve has no end: it thins away from the cuff into the player's
+   spectre (SpectralHand in table/TheftScene.tsx). */
+.theft-hand > .coven-hand {
+  mask-image: linear-gradient(to bottom, #000 62%, rgba(0, 0, 0, 0.45) 73%, transparent 87%);
+}
+.theft-hand .spectre * {
+  pointer-events: none;
+}
+.spectre.front {
+  mix-blend-mode: screen;
+}
+.spectre-plume {
+  animation: spectre-breathe 3.2s ease-in-out infinite alternate;
+}
+@keyframes spectre-breathe {
+  from { opacity: 0.75; }
+  to { opacity: 1; }
+}
+.spectre-wisp {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  opacity: 0;
+  animation: spectre-drift 2.4s ease-out infinite;
+}
+@keyframes spectre-drift {
+  0% { opacity: 0; transform: translateY(-6px) scaleY(0.8); }
+  30% { opacity: 0.85; }
+  100% { opacity: 0; transform: translateY(26px) scaleY(1.25) scaleX(1.4); }
+}
+.theft-hand svg * {
+  pointer-events: visiblePainted;
+}
+.theft-hand .finger {
+  transition: transform 0.28s ease;
+}
+/* Fingers close on the card they take. */
+.theft-reach.grab .finger {
+  transform: scaleY(0.84);
+}
+.theft-card {
+  position: absolute;
+  z-index: 1;
+}
+.theft-card svg,
+.theft-card .lift,
+.theft-loose svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.theft-card svg,
+.theft-loose {
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55));
+}
+.theft-card .lift {
+  transition: transform 0.18s ease;
+}
+.theft-scene.choosing .theft-card {
+  cursor: pointer;
+}
+.theft-scene.choosing .theft-card:hover .lift,
+.theft-scene.choosing .theft-card:focus-visible .lift {
+  transform: translateY(calc(var(--u) * -14px));
+}
+.theft-card:focus-visible {
+  outline: none;
+}
+.theft-scene.choosing .theft-card:focus-visible svg,
+.theft-card.taken svg {
+  filter: drop-shadow(0 0 9px var(--thief)) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55));
+}
+.theft-card.taken {
+  z-index: 50;
+}
+.theft-loose {
+  z-index: 5;
+  visibility: hidden;
+  perspective: 900px;
+}
+.card-flip {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+.card-flip > svg {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.card-flip > .face {
+  transform: rotateY(180deg);
+}
+.theft-caption {
+  position: absolute;
+  z-index: 6;
+  top: 22px;
+  left: 50%;
+  margin: 0;
+  transform: translateX(-50%) rotate(-1deg);
+  white-space: nowrap;
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 1.35rem;
+  line-height: 1;
+  padding: 8px 16px 9px;
+  color: #2a1a1a;
+  background: #d9ccb0;
+  clip-path: polygon(1% 8%, 99% 0, 100% 88%, 2% 100%);
+  box-shadow: inset 0 -3px 0 var(--thief);
+}
+.theft-caption:empty {
+  display: none;
+}
+
+/* A name slip at each seat, the same paper as on the title stage. */
+.seat-name {
+  position: absolute;
+  white-space: nowrap;
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 1.05rem;
+  line-height: 1;
+  padding: 5px 10px 6px;
+  color: #2a1a1a;
+  background: #d9ccb0;
+  clip-path: polygon(2% 8%, 98% 0, 100% 88%, 4% 100%);
+  opacity: 0.5;
+  transition: opacity 0.9s;
+}
+.seat.active .seat-name {
+  opacity: 1;
+  box-shadow: inset 0 -3px 0 var(--c);
+}
+.seat:nth-child(1) .seat-name { left: calc(var(--hand-w) * 0.9); bottom: 10px; transform: rotate(-2deg); }
+.seat:nth-child(2) .seat-name { left: calc(var(--hand-w) * 0.9); top: 10px; transform: rotate(1.5deg); }
+.seat:nth-child(3) .seat-name,
+.seats-2 .seat:nth-child(2) .seat-name { left: auto; right: calc(var(--hand-w) * 0.9); top: 10px; transform: rotate(-1.5deg); }
+.seat:nth-child(4) .seat-name { right: calc(var(--hand-w) * 0.9); bottom: 10px; transform: rotate(2deg); }
+
+/* Creatures on the table, seen from above. */
+.table-critters {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.table-critter {
+  position: absolute;
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.7));
+}
+.table-critter.rat {
+  top: 108%;
+  animation-name: rat-dash;
+  animation-fill-mode: both;
+}
+.table-critter.rat.reverse {
+  animation-direction: reverse;
+}
+.table-critter.rat.reverse .body {
+  transform: rotate(180deg);
+}
+@keyframes rat-dash {
+  0% { top: 108%; animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
+  36% { top: 60%; }
+  60% { top: 60%; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  100% { top: -12%; }
+}
+.table-critter.rat .tail {
+  transform-origin: 20px 60px;
+  animation: rat-tail 0.5s ease-in-out infinite alternate;
+}
+.table-critter.rat .body {
+  animation: sniff 0.18s ease-in-out infinite alternate;
+}
+@keyframes rat-tail {
+  from { transform: rotate(-9deg); }
+  to { transform: rotate(9deg); }
+}
+@keyframes sniff {
+  from { translate: -0.6px 0; }
+  to { translate: 0.6px 0; }
+}
+.table-critter.beetle {
+  left: -4%;
+  animation-name: beetle-crawl;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+.table-critter.beetle .body {
+  transform: rotate(90deg);
+}
+.table-critter.beetle.reverse {
+  animation-direction: reverse;
+}
+.table-critter.beetle.reverse .body {
+  transform: rotate(-90deg);
+}
+@keyframes beetle-crawl {
+  from { left: -4%; }
+  to { left: 103%; }
+}
+.table-critter .legs-a,
+.table-critter .legs-b {
+  animation: scuttle 0.14s steps(2) infinite;
+}
+.table-critter .legs-b {
+  animation-delay: -0.07s;
+}
+.table-critter.beetle .legs-a,
+.table-critter.beetle .legs-b {
+  animation-duration: 0.4s;
+}
+.table-critter.beetle .legs-b {
+  animation-delay: -0.2s;
+}
+@keyframes scuttle {
+  from { translate: 0 -1.2px; }
+  to { translate: 0 1.2px; }
+}
+
+/* ── Tile life ──────────────────────────────────────────
+   A woken tile stays awake for the whole turn, as a record
+   of the roll. The scene fades in; minions walk out from
+   their buildings (0.35–1.45 s), work flat out for a few
+   strokes, then settle to a steady pace (a stroke every
+   three beats). When the turn ends the tile gets .leaving:
+   the minions take up the haul and walk home, the scene
+   fades, and the printed motif comes back (LEAVE_MS in
+   board/awake.ts). */
+/* The printed motif stays faintly behind the scene, so the tile keeps its character. */
+.tile.awake .motif {
+  opacity: 0.2;
+  animation: life-motif-sleep 0.6s ease both;
+}
+.tile.awake.leaving .motif {
+  animation: life-motif-wake 0.7s ease 0.7s both;
+}
+@keyframes life-motif-sleep {
+  from { opacity: 1; }
+  to { opacity: 0.2; }
+}
+@keyframes life-motif-wake {
+  from { opacity: 0.2; }
+  to { opacity: 1; }
+}
+.work-scene {
+  animation: life-fade-in 0.6s ease both;
+}
+.work-scene.leaving {
+  animation: life-fade-out 0.7s ease 0.7s both;
+}
+@keyframes life-fade-in {
+  from { opacity: 0; }
+}
+@keyframes life-fade-out {
+  to { opacity: 0; }
+}
+.mine-glow,
+.rune-pulse {
+  animation: life-ember 2.2s ease-in-out infinite alternate;
+}
+@keyframes life-ember {
+  from { opacity: 0.35; }
+  to { opacity: 0.85; }
+}
+
+/* Out, and home again. */
+.minion-walk {
+  opacity: 0;
+  animation: life-walk-in 1.1s cubic-bezier(0.25, 0.7, 0.35, 1) 0.35s both;
+}
+.tile-life.leaving .minion-walk {
+  opacity: 1;
+  animation: life-walk-out 1.2s ease-in 0.15s both;
+}
+@keyframes life-walk-in {
+  from { transform: translate(var(--fx), var(--fy)); opacity: 0; }
+  25%, to { opacity: 1; }
+  to { transform: none; }
+}
+@keyframes life-walk-out {
+  from { transform: none; opacity: 1; }
+  75% { opacity: 1; }
+  to { transform: translate(var(--fx), var(--fy)); opacity: 0; }
+}
+.minion-bob {
+  animation: life-hop 0.27s ease-in-out 0.35s 4;
+}
+.tile-life.leaving .minion-bob {
+  animation: life-hop-home 0.27s ease-in-out 0.15s 4;
+}
+@keyframes life-hop {
+  50% { transform: translateY(-1.5px); }
+}
+@keyframes life-hop-home {
+  50% { transform: translateY(-1.5px); }
+}
+.minion-haul {
+  opacity: 0;
+}
+.tile-life.leaving .minion-haul {
+  animation: life-haul 0.3s ease-out both;
+}
+@keyframes life-haul {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* The work: a burst of --n strokes, then one stroke every three beats. */
+.minion-swing {
+  transform: rotate(-100deg);
+  animation:
+    life-swing var(--cyc) cubic-bezier(0.45, 0, 0.3, 1) calc(1.5s + var(--phase)) var(--n),
+    life-swing-steady calc(var(--cyc) * 3) cubic-bezier(0.45, 0, 0.3, 1) calc(1.5s + var(--phase) + var(--cyc) * var(--n)) infinite;
+}
+@keyframes life-swing {
+  0% { transform: rotate(-100deg); }
+  40% { transform: rotate(-110deg); }
+  58% { transform: rotate(34deg); }
+  68% { transform: rotate(27deg); }
+  100% { transform: rotate(-100deg); }
+}
+@keyframes life-swing-steady {
+  0% { transform: rotate(-100deg); }
+  13.3% { transform: rotate(-110deg); }
+  19.3% { transform: rotate(34deg); }
+  22.7% { transform: rotate(27deg); }
+  33.3%, 100% { transform: rotate(-100deg); }
+}
+.spark {
+  opacity: 0;
+  animation:
+    life-spark var(--cyc) ease-out calc(1.5s + var(--phase)) var(--n),
+    life-spark-steady calc(var(--cyc) * 3) ease-out calc(1.5s + var(--phase) + var(--cyc) * var(--n)) infinite;
+}
+.spark.flash {
+  animation-name: life-flash, life-flash-steady;
+}
+.spark.petal {
+  animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+}
+@keyframes life-spark {
+  0%, 56% { opacity: 0; transform: none; }
+  59% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translate(var(--sx), var(--sy)); }
+}
+@keyframes life-spark-steady {
+  0%, 18.7% { opacity: 0; transform: none; }
+  19.7% { opacity: 1; transform: none; }
+  33.3%, 100% { opacity: 0; transform: translate(var(--sx), var(--sy)); }
+}
+@keyframes life-flash {
+  0%, 56% { opacity: 0; }
+  59% { opacity: 0.9; }
+  85%, 100% { opacity: 0; }
+}
+@keyframes life-flash-steady {
+  0%, 18.7% { opacity: 0; }
+  19.7% { opacity: 0.9; }
+  28.3%, 100% { opacity: 0; }
+}
+.tile-life.leaving .minion-swing,
+.tile-life.leaving .spark {
+  animation: none;
+}
+
+/* The hunt (HUNT in board/TileLife.tsx): the griffin laps the
+   tile every 6 s from 1.2 s, on an ellipse 68 × 14 wide, above
+   the pieces, with its shadow on the ground below. Each bow
+   draws at 5% of its lap and looses at 20%: the nocked arrow on
+   the ground hands over to its flight in the sky, which meets
+   the griffin at 26%. --shot lines each archer up. */
+.griffin-wrap {
+  animation: life-fade-in 0.8s ease 1.2s both;
+}
+.griffin-x {
+  animation: life-griffin-x 3s cubic-bezier(0.37, 0, 0.63, 1) 1.2s infinite alternate;
+}
+.griffin-y {
+  animation: life-griffin-y 3s cubic-bezier(0.37, 0, 0.63, 1) -3.3s infinite alternate;
+}
+.griffin {
+  animation: life-griffin-turn 6s linear 1.2s infinite;
+}
+.griffin .wing {
+  animation: life-flap 0.42s ease-in-out infinite alternate;
+}
+@keyframes life-griffin-x {
+  from { transform: translateX(-34px); }
+  to { transform: translateX(34px); }
+}
+@keyframes life-griffin-y {
+  from { transform: translateY(-7px); }
+  to { transform: translateY(7px); }
+}
+@keyframes life-griffin-turn {
+  0%, 49% { transform: none; }
+  51%, 99% { transform: scaleX(-1); }
+  100% { transform: none; }
+}
+@keyframes life-flap {
+  to { transform: scaleY(-0.55); }
+}
+.griffin-shadow {
+  animation: life-shadow-flap 0.42s ease-in-out infinite alternate;
+}
+@keyframes life-shadow-flap {
+  to { transform: scaleX(0.7); }
+}
+.string-drawn,
+.arrow-nocked,
+.arrow-fly,
+.griffin-feather {
+  opacity: 0;
+}
+.string-rest {
+  animation: life-string-rest 6s linear var(--shot) infinite;
+}
+.string-drawn,
+.arrow-nocked {
+  animation: life-string-drawn 6s linear var(--shot) infinite;
+}
+.arrow-fly {
+  animation: life-arrow-fly 6s linear var(--shot) infinite;
+}
+@keyframes life-string-rest {
+  0%, 5% { opacity: 1; }
+  5.1%, 20% { opacity: 0; }
+  20.1%, 100% { opacity: 1; }
+}
+@keyframes life-string-drawn {
+  0%, 5% { opacity: 0; }
+  5.1%, 20% { opacity: 1; }
+  20.1%, 100% { opacity: 0; }
+}
+@keyframes life-arrow-fly {
+  0%, 19.9% { opacity: 0; transform: none; }
+  20% { opacity: 1; transform: none; }
+  26% { opacity: 1; transform: translateX(var(--reach)); }
+  28%, 100% { opacity: 0; transform: translateX(var(--past)); }
+}
+.griffin-feather {
+  animation: life-feather-fall 6s cubic-bezier(0.3, 0.6, 0.5, 1) var(--at) infinite;
+}
+@keyframes life-feather-fall {
+  0% { opacity: 0; transform: none; }
+  3% { opacity: 1; }
+  45% { opacity: 0.9; }
+  55%, 100% { opacity: 0; transform: translate(-12px, 44px) rotate(220deg); }
+}
+.tile-life.leaving .griffin-wrap {
+  animation: life-fade-out 0.6s ease both;
+}
+.tile-life.leaving .string-rest,
+.tile-life.leaving .string-drawn,
+.tile-life.leaving .arrow-nocked,
+.tile-life.leaving .arrow-fly,
+.tile-life.leaving .griffin-feather {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Woken tiles show their scene and workers standing still. */
+  .tile.awake .motif,
+  .work-scene,
+  .tile-life *,
+  .work-scene * {
+    animation: none !important;
+  }
+  .minion-walk {
+    opacity: 1;
+  }
+  .lit,
+  .shade-lantern,
+  .candle-pool,
+  .seat.active .finger,
+  .tally tbody tr,
+  .spectre-plume {
+    animation: none;
+  }
+  /* The spectre's wisps hang still, half seen. */
+  .spectre-wisp {
+    animation: none;
+    opacity: 0.5;
+  }
+}
+.table-critter.rat svg {
+  width: calc(var(--hand-w) * 0.2);
+  height: auto;
+}
+.table-critter.beetle svg {
+  width: calc(var(--hand-w) * 0.12);
+  height: auto;
+}

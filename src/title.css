@@ -1,0 +1,846 @@
+/* ── Title screen: a shadow-puppet stage at moonrise ─────────────────────── */
+
+.title-screen {
+  --ink: #150c18;
+  --bone: #eadfc4;
+  --plate: 184px;
+  --controls: 62px;
+  --pad: 16px;
+  --floor: calc(var(--plate) + var(--controls) + var(--pad));
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #0d0718;
+  color: var(--bone);
+  font-family: 'IM Fell English', Georgia, serif;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+.backdrop .twinkle {
+  animation: twinkle 5s ease-in-out infinite;
+}
+.backdrop .flicker,
+.ridge-prop .flicker {
+  animation: flicker 2.6s steps(1) infinite;
+}
+.backdrop .flicker.slow,
+.ridge-prop .flicker.slow {
+  animation-duration: 4.1s;
+}
+.backdrop .fog {
+  animation: drift 70s linear infinite alternate;
+}
+.backdrop .fog.b {
+  animation-duration: 95s;
+  animation-direction: alternate-reverse;
+}
+
+/* Ground planes. Farther = lighter, like stage flats lit from behind. */
+.far-ridge,
+.near-ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+.far-ridge {
+  z-index: 1;
+  height: calc(var(--floor) + 11vh);
+  /* Backlit flat: lighter at its crest so ink puppets read against it. */
+  background: linear-gradient(#3a1b3a 0%, #2a1430 45%, #1d0e22 100%);
+}
+.far-ridge::before,
+.near-ground::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  background-repeat: repeat-x;
+  background-position: bottom left;
+}
+.far-ridge::before {
+  height: 26px;
+  background-size: 520px 26px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 26' preserveAspectRatio='none'%3E%3Cpath d='M0 26 L0 16 C40 13 70 18 110 15 L113 5 L116 14 C150 12 190 17 230 14 C250 9 262 9 280 14 C320 16 350 12 390 15 L393 3 L397 9 L399 15 C440 13 480 18 520 16 L520 26 Z' fill='%233a1b3a'/%3E%3C/svg%3E");
+}
+.near-ground {
+  z-index: 3;
+  height: var(--floor);
+  background: #0e0710;
+}
+
+/* Silhouettes standing on the far ridge (RidgeProps in title/Backdrop.tsx).
+   Their feet sink a little into the ridge, in its colour, so they root in it.
+   The academy keeps to the right edge, clear of the coven puppets. */
+.ridge-prop {
+  position: absolute;
+  bottom: calc(100% - 14px);
+  overflow: visible;
+}
+.ridge-prop.academy {
+  right: 3vw;
+  height: min(26vh, 17vw);
+  aspect-ratio: 220 / 280;
+}
+.ridge-prop.tree {
+  aspect-ratio: 64 / 100;
+}
+.ridge-prop.tree.a {
+  left: 8%;
+  height: min(12vh, 8vw);
+}
+.ridge-prop.tree.b {
+  left: 15%;
+  height: min(8vh, 5.4vw);
+  transform: scaleX(-1);
+}
+.near-ground::before {
+  height: 34px;
+  background-size: 640px 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 34' preserveAspectRatio='none'%3E%3Cpath d='M0 34 L0 22 C60 18 90 24 150 20 L154 8 L158 19 L161 12 L164 20 C220 17 270 25 330 21 C360 14 380 14 400 21 C460 24 500 18 560 22 L564 6 L568 21 C600 20 620 23 640 22 L640 34 Z' fill='%230e0710'/%3E%3C/svg%3E");
+}
+
+/* ── Layout ── */
+.title-content {
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto auto 1fr var(--controls);
+  justify-items: center;
+  padding: 1vh 3vw var(--pad);
+}
+.lockup {
+  position: relative;
+  z-index: 2;
+  overflow: visible;
+  width: min(760px, 90vw);
+  height: auto;
+}
+.lockup-text {
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 210px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.title-hint {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  font-style: italic;
+  font-size: 1.2rem;
+  color: #dccbab;
+  text-align: center;
+  max-width: 60ch;
+  text-shadow: 0 1px 2px #000;
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 230px));
+  gap: clamp(4px, 2.5vw, 48px);
+  align-self: end;
+  align-items: end;
+}
+
+.seat-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* The puppet sits behind the near ground; the plate sits in front of it. */
+.puppet {
+  position: relative;
+  z-index: 2;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: translateY(9%);
+  transition: transform 0.55s cubic-bezier(0.3, 1.5, 0.5, 1);
+  animation: rise 1.1s cubic-bezier(0.25, 1.35, 0.45, 1) both;
+  animation-delay: calc(1.6s + var(--i) * 0.2s);
+}
+.title-screen .puppet:hover {
+  transform: translateY(5%);
+  background: none;
+  border: 0;
+}
+/* Backlight in the coven's color, like a lantern held behind the screen. */
+.puppet::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 5% -25% 10%;
+  background: radial-gradient(ellipse 50% 50% at 50% 55%, color-mix(in srgb, var(--c) 38%, transparent), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.5s;
+  pointer-events: none;
+}
+.seat-slot.in .puppet::before {
+  opacity: 1;
+}
+.seat-slot.in .puppet {
+  transform: translateY(0);
+}
+.puppet:focus-visible {
+  outline: 2px dashed var(--c);
+  outline-offset: 4px;
+}
+.puppet-svg {
+  display: block;
+  height: min(36vh, 310px);
+  width: auto;
+  aspect-ratio: 180 / 300;
+  overflow: visible;
+}
+
+.puppet .light,
+.puppet .eyes {
+  opacity: 0.22;
+  transition: opacity 0.4s;
+}
+.puppet .pool {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.seat-slot.in .puppet .light,
+.seat-slot.in .puppet .eyes {
+  opacity: 1;
+  filter: drop-shadow(0 0 4px var(--c));
+}
+.seat-slot.in .puppet .pool {
+  opacity: 1;
+}
+
+.puppet .figure {
+  transform-box: view-box;
+  transform-origin: 92px 292px;
+}
+.seat-slot.in .figure {
+  animation: idle 3.4s ease-in-out infinite;
+}
+.puppet.yank .figure {
+  animation: yank 0.65s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+/* Per-coven living details — only while the coven is at the table. */
+.seat-slot.in .flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: flame 0.22s ease-in-out infinite alternate;
+}
+.seat-slot.in .embers circle {
+  animation: ember 1.7s ease-out infinite;
+}
+.seat-slot.in .embers circle:nth-child(2) {
+  animation-delay: 0.55s;
+}
+.seat-slot.in .embers circle:nth-child(3) {
+  animation-delay: 1.1s;
+}
+.seat-slot.in .lantern {
+  transform-box: view-box;
+  transform-origin: 40px 150px;
+  animation: swing 2.6s ease-in-out infinite alternate;
+}
+.seat-slot.in .drips circle {
+  animation: drip 2.2s ease-in infinite;
+}
+.seat-slot.in .drips circle:nth-child(2) {
+  animation-delay: 0.8s;
+}
+.seat-slot.in .drips circle:nth-child(3) {
+  animation-delay: 1.5s;
+}
+.seat-slot.in .leaves {
+  transform-box: view-box;
+  transform-origin: 42px 76px;
+  animation: rustle 1.8s ease-in-out infinite alternate;
+}
+.seat-slot.in .cloak-stars path {
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+.seat-slot.in .cloak-stars path:nth-child(2n) {
+  animation-delay: 1.2s;
+}
+.seat-slot.in .orbit {
+  transform-box: view-box;
+  transform-origin: 108px 44px;
+  animation: orbit 7s linear infinite;
+}
+
+.order-seal {
+  position: absolute;
+  z-index: 1;
+  top: -6px;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  display: grid;
+  place-items: center;
+  border-radius: 50% 46% 52% 48%;
+  background: color-mix(in srgb, var(--c) 70%, #000);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--c) 45%, #000), 0 3px 8px rgba(0, 0, 0, 0.6);
+  color: var(--bone);
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  animation: seal 0.4s cubic-bezier(0.3, 1.8, 0.5, 1) both;
+}
+
+.plate {
+  position: relative;
+  z-index: 4;
+  height: var(--plate);
+  padding-top: 10px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.name-slip {
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 1.2rem;
+  width: 8.5em;
+  padding: 2px 8px;
+  text-align: center;
+  color: var(--ink);
+  background: #e4d5b1;
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(2% 8%, 98% 0, 100% 90%, 1% 100%);
+  transform: rotate(-1.5deg);
+}
+.seat-slot:nth-child(even) .name-slip {
+  transform: rotate(1.2deg);
+}
+.name-slip:focus-visible {
+  outline: 2px solid var(--c);
+  outline-offset: 2px;
+}
+.name-slip.empty {
+  visibility: hidden;
+}
+/* Who plays the seat: two lines of handwriting under the name, the choice underlined. */
+.played-by {
+  margin-top: 3px;
+  font-style: italic;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: #8f7f86;
+}
+.played-by > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+}
+.played-by.empty {
+  visibility: hidden;
+}
+.played-by button {
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  color: #8f7f86;
+}
+.played-by button:hover {
+  background: none;
+  color: var(--bone);
+}
+.played-by button.chosen {
+  color: var(--bone);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--c) 75%, #fff);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+.played-by button:focus-visible {
+  outline: 1.5px dashed var(--bone);
+  outline-offset: 3px;
+}
+.coven-title {
+  margin: 4px 0 0;
+  font-family: 'Grenze Gotisch', serif;
+  font-weight: 600;
+  font-size: 1.35rem;
+  letter-spacing: 0.01em;
+  color: color-mix(in srgb, var(--c) 80%, #fff);
+}
+.coven-power {
+  margin: 0;
+  max-width: 28ch;
+  font-size: 0.92rem;
+  line-height: 1.35;
+  color: #b9a88f;
+}
+.power-name {
+  color: var(--bone);
+}
+
+/* ── Controls ── */
+.title-controls {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+.slip-button {
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 1.55rem;
+  font-weight: 600;
+  padding: 4px 30px 6px;
+  color: var(--ink);
+  background: var(--bone);
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(0 10%, 4% 0, 97% 6%, 100% 88%, 95% 100%, 3% 94%);
+  transition: transform 0.2s, background 0.2s;
+}
+.slip-button:hover:not(:disabled) {
+  transform: translateY(-2px) rotate(-0.6deg);
+  background: #f6ecd3;
+  border-color: transparent;
+  box-shadow: none;
+}
+.slip-button:disabled {
+  opacity: 0.35;
+}
+.slip-button:focus-visible {
+  outline: 2px solid var(--bone);
+  outline-offset: 4px;
+}
+.link-button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: #d8c8a8;
+  font-style: italic;
+  font-size: 1.05rem;
+  text-decoration: underline;
+  text-decoration-color: #6d5a62;
+  text-underline-offset: 4px;
+}
+.link-button:hover:not(:disabled) {
+  background: none;
+  color: var(--bone);
+  text-decoration-color: var(--bone);
+}
+.length-choice {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #8f7f86;
+  font-size: 0.95rem;
+}
+.length-choice button {
+  position: relative;
+  min-width: 2.1em;
+  padding: 0 4px 2px;
+  background: none;
+  border: 0;
+  color: #8f7f86;
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+.length-choice button:hover {
+  background: none;
+  color: var(--bone);
+}
+.length-choice button.chosen {
+  color: var(--bone);
+}
+/* The chosen length is ringed by hand, like the ledger's chosen piece. */
+.length-choice button.chosen::after {
+  content: '';
+  position: absolute;
+  inset: 0 -2px -1px -3px;
+  border: 1.5px solid var(--bone);
+  border-radius: 52% 48% 55% 45% / 60% 50% 50% 40%;
+  transform: rotate(-4deg);
+  opacity: 0.8;
+}
+.length-choice button:focus-visible {
+  outline: 1.5px dashed var(--bone);
+  outline-offset: 3px;
+}
+.seed-field {
+  color: #8f7f86;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.seed-field input {
+  width: 92px;
+  background: #1a0f1c;
+  border-color: #33223a;
+  color: var(--bone);
+}
+
+/* ── Rooms: a table friends join from their own screens ── */
+/* The invitation takes a line of its own above the controls, and the floor rises to make room for it. */
+.title-screen.room-open {
+  --controls: 104px;
+}
+.room-open .title-controls {
+  row-gap: 8px;
+  align-content: center;
+}
+.invitation {
+  flex-basis: 100%;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-style: italic;
+  color: #b9a88f;
+  text-align: center;
+}
+/* The address stands upright and bone-white among the italics: it is the thing to read out or copy. */
+.invitation-link {
+  font-style: normal;
+  font-size: 1.15rem;
+  letter-spacing: 0.02em;
+  color: var(--bone);
+  user-select: all;
+}
+.title-hint .room-code {
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--bone);
+}
+/* A seat kept for a friend who has not sat down: the slip is there, the name only pencilled in. */
+.name-slip.awaited {
+  font-family: 'IM Fell English', Georgia, serif;
+  font-style: italic;
+  font-size: 1.02rem;
+  line-height: 1.5;
+  color: #7d6a55;
+}
+/* On a guest's side of the table most seats are only to be looked at. */
+.puppet.still,
+.title-screen .puppet.still:hover {
+  cursor: default;
+}
+.title-screen .seat-slot:not(.in) .puppet.still:hover {
+  transform: translateY(9%);
+}
+.played-by span.chosen {
+  color: var(--bone);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--c) 75%, #fff);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+.join-name {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.join-name .name-slip {
+  font-size: 1.45rem;
+  width: 9em;
+  padding: 4px 10px;
+}
+.join-name .name-slip::placeholder {
+  color: #9a8870;
+  font-style: italic;
+}
+
+/* ── Critters ── */
+.critters {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 0;
+  overflow: visible;
+}
+.critter {
+  position: absolute;
+  bottom: 0;
+  left: -8%;
+  color: #0f0711;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+.critter.rightward {
+  animation-name: walk-right;
+}
+.critter.leftward {
+  animation-name: walk-left;
+}
+.critter-flip {
+  transform-origin: 50% 100%;
+}
+.critter-svg {
+  display: block;
+  fill: currentColor;
+  overflow: visible;
+}
+.critter-svg .leg {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: stride var(--gait) ease-in-out infinite alternate;
+}
+.critter-svg .leg.b {
+  animation-delay: calc(var(--gait) * -1);
+}
+.critter-svg .body {
+  animation: bob var(--gait) ease-in-out infinite alternate;
+}
+.critter-svg .tail {
+  transform-box: fill-box;
+  transform-origin: 100% 100%;
+  animation: tail calc(var(--gait) * 5) ease-in-out infinite alternate;
+}
+.critter-svg .hop {
+  animation: hop calc(var(--gait) * 2) ease-out infinite;
+}
+.critter-svg.bat .wing {
+  transform-box: view-box;
+  transform-origin: 20px 10px;
+  animation: flap var(--gait) ease-in-out infinite alternate;
+}
+
+/* ── Keyframes ── */
+@keyframes rise {
+  from {
+    translate: 0 85%;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes yank {
+  0% {
+    transform: translateY(0) scale(1, 1);
+  }
+  30% {
+    transform: translateY(-22px) scale(0.97, 1.05);
+  }
+  65% {
+    transform: translateY(3px) scale(1.03, 0.96);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+@keyframes idle {
+  0%,
+  100% {
+    transform: rotate(-1.2deg);
+  }
+  50% {
+    transform: rotate(1.2deg);
+  }
+}
+@keyframes flame {
+  from {
+    transform: scale(0.92, 1.08) skewX(2deg);
+  }
+  to {
+    transform: scale(1.06, 0.94) skewX(-3deg);
+  }
+}
+@keyframes ember {
+  from {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  to {
+    transform: translate(4px, -34px);
+    opacity: 0;
+  }
+}
+@keyframes swing {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+@keyframes drip {
+  0% {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+}
+@keyframes rustle {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes seal {
+  from {
+    transform: scale(0) rotate(-40deg);
+  }
+  to {
+    transform: scale(1) rotate(-8deg);
+  }
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes flicker {
+  0% {
+    opacity: 1;
+  }
+  41% {
+    opacity: 0.55;
+  }
+  44% {
+    opacity: 1;
+  }
+  71% {
+    opacity: 0.8;
+  }
+}
+@keyframes drift {
+  to {
+    transform: translateX(180px);
+  }
+}
+@keyframes walk-right {
+  from {
+    left: -8%;
+  }
+  to {
+    left: 106%;
+  }
+}
+@keyframes walk-left {
+  from {
+    left: 106%;
+  }
+  to {
+    left: -8%;
+  }
+}
+@keyframes stride {
+  from {
+    transform: rotate(-26deg);
+  }
+  to {
+    transform: rotate(26deg);
+  }
+}
+@keyframes bob {
+  to {
+    transform: translateY(-1px);
+  }
+}
+@keyframes tail {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(10deg);
+  }
+}
+@keyframes hop {
+  0%,
+  55%,
+  100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-9px);
+  }
+}
+@keyframes flap {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(-0.45);
+  }
+}
+
+/* ── Small screens: stack the stage, drop the floor illusion ── */
+@media (max-width: 760px) {
+  .title-screen {
+    position: relative;
+    min-height: 100%;
+    overflow-y: auto;
+  }
+  .title-content {
+    height: auto;
+    grid-template-rows: auto;
+    gap: 12px;
+  }
+  .stage {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 20px;
+  }
+  .puppet-svg {
+    height: 200px;
+  }
+  .plate {
+    height: auto;
+    background: #0e0710;
+    padding-bottom: 8px;
+  }
+  .near-ground {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title-screen *,
+  .title-screen *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

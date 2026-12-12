@@ -1,0 +1,40 @@
+{
+  "name": "hexlands",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "host": "vite build && node scripts/host.mjs",
+    "worker": "vite build && wrangler dev",
+    "deploy": "vite build && wrangler deploy",
+    "test": "vitest run",
+    "bench": "node scripts/run.mjs bench",
+    "eval": "node scripts/run.mjs eval",
+    "fit": "node scripts/run.mjs fit",
+    "typecheck": "tsc --noEmit && tsc -p worker"
+  },
+  "dependencies": {
+    "cannon-es": "^0.20.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.1",
+    "ws": "^8.23.2"
+  }
+}

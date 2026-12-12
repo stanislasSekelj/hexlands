@@ -1,0 +1,27 @@
+// Hexlands on Cloudflare: the built game (dist/) and the room relay
+// (worker/relay.ts) as one Worker, on the free plan.
+//
+//   npm run deploy     builds the game and publishes both
+//   npm run worker     runs the same thing on this computer, to try it
+//
+// "name" becomes part of the address: https://<name>.<your-subdomain>.workers.dev
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hexlands",
+  "main": "worker/relay.ts",
+  "compatibility_date": "2026-12-01",
+  // Wrangler does not report how it is used from this project.
+  "send_metrics": false,
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+    // The game's files are served without running the Worker, which costs nothing. Only a room's address reaches the relay.
+    "run_worker_first": ["/room/*"]
+  },
+  // One Durable Object per room, named by the room's code.
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "Room" }]
+  },
+  // The free plan allows Durable Objects with SQLite storage only.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+}
