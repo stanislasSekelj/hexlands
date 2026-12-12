@@ -105,6 +105,10 @@ export function printPactAlone(card: PactId, hero: string, rival: string, games:
   line('cards earned per own turn', `${n2(share(holder, earned, (r) => r.ownTurns))}${others.length ? ` (${n2(share(others, earned, (r) => r.ownTurns))} without)` : ''}`);
   line('built per game', `${n1(avg(holder, (r) => r.towers))} Towers, ${n1(avg(holder, (r) => r.academies))} Academies, ${n1(avg(holder, (r) => r.leyLines))} Ley Lines`);
   line('bank trades / trades with players', `${n1(avg(holder, (r) => r.bankTrades))} / ${n1(avg(holder, (r) => r.tradesSealed))}`);
+  line('scrolls bought / potions brewed', `${n1(avg(holder, (r) => r.scrollsBought))} / ${n1(avg(holder, (r) => r.potionsBrewed))}${others.length ? ` (${n1(avg(others, (r) => r.scrollsBought))} / ${n1(avg(others, (r) => r.potionsBrewed))} without)` : ''}`);
+  line('cards lost to Wild Surge discards', `${n1(avg(holder, (r) => r.spent.discards))}${others.length ? ` (${n1(avg(others, (r) => r.spent.discards))} without)` : ''}`);
+  if (sum(holder, (r) => r.gained.emptyHand) > 0) line('cards for ending a turn with none', n1(avg(holder, (r) => r.gained.emptyHand)));
+  if (sum(holder, (r) => r.spent.boil) > 0) line('cards boiled / boiled away', `${n1(avg(holder, (r) => r.spent.boil))} / ${n1(avg(holder, (r) => r.spent.boil - r.gained.boil))}`);
 }
 
 // ── The ladder ──────────────────────────────────────────────────────────────

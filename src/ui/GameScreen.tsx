@@ -76,7 +76,7 @@ export function GameScreen({
   const theft = thefts[0] ?? null;
   // What a boiled card becomes is chance: the person who boiled it is told at once, as well as in the chronicle.
   const boiled = game.log[game.log.length - 1];
-  const boiledHere = boiled?.kind === 'boil' && game.players[boiled.player].controller === 'person' ? boiled : null;
+  const boiledHere = boiled?.kind === 'boil' && isHere(game.players[boiled.player]) ? boiled : null;
   useEffect(() => {
     if (!boiledHere) return;
     const card = RESOURCE_INFO[boiledHere.resource].name;

@@ -126,8 +126,9 @@ Medium does the same at every step but one. In its action step it plans the whol
 3. Bank trades enter only as chains that end in a purchase the hand could not make before, and only as the shortest chain to each purchase. Medium chains two trades.
 4. Chance ends a plan.
    - Buying a scroll is worth the average over the scrolls the bot could draw, each weighted by its share of the scrolls the bot has not seen (`scrollDraws` in `src/engine/hidden.ts`).
+   - Boiling a card (Alchemist's Empty Pocket) is worth the average over what the card can become, each outcome weighted by its chance, with the card boiling away among them (`boilOutcomes` in `src/engine/queries.ts`, `weighed` in `src/bots/brain.ts`).
    - A theft is scored on one deal of the hidden cards.
-5. Every plan is scored after its turn has ended. Raven's Gall lasts one turn, so it is worth only what was built with it. In the last round under the fog, a plan is worth who wins.
+5. Every plan is scored after its turn has ended. Raven's Gall lasts one turn, so it is worth only what was built with it. In the last round under the fog, a plan is worth who wins. A choice the engine asks for as the turn ends (the card an empty hand brings, under Alchemist's Empty Pocket) is made inside that scoring, so a plan that empties the hand is credited with the best card it could take.
 6. Stop after scoring 200 positions, and play the first move of the best plan found. A plan has to beat ending the turn at once.
 
 The bot plans again before every move. So once a scroll is drawn or a card stolen, the rest of the turn is planned around the real one.
@@ -220,9 +221,9 @@ A weighted sum. The weights are set by hand first; self-play tuning is tried aft
 | Expansion | Free corners reachable with 0, 1 or 2 Ley Lines, weighted by how good the best one is. Towers left in supply (5). |
 | Hand | How close the hand is to the next build. A penalty above 7 cards, scaled by the chance of a 7 before your next turn. Exposure to theft. |
 | Awards | Progress toward the Great Ley Line and Archmage, and how much the bot is threatened there. |
-| Held items | Scrolls in hand. Potions, worth what they would do in the current position. |
+| Held items | Scrolls in hand. Potions, worth what they would do in the current position. For a player whose first potion will close the scrolls (Stillroom), the scrolls still open count for something until then (`scrollsOpen`). |
 | Rivals | Subtract the strongest rival's value, and weigh each rival's production by how far ahead of the table they are. More of either was tried for Hard and won nothing. |
-| Pacts | Nothing names a pact. Production, the worth of a corner and the gain from an Academy are counted per player from `cardsPaid()`, so Crooked Bones and Spire change them; the Shade's tile counts for a player it does not block (Kinship); costs, the discard limit and award points come from the engine's answers for that player. A resource no trade can bring (Blight's Herbs) weighs more in production, and costs dearly when the player produces none. |
+| Pacts | Nothing names a pact. Production, the worth of a corner and the gain from an Academy are counted per player from `cardsPaid()`, so Crooked Bones and Spire change them; the Shade's tile counts for a player it does not block (Kinship); costs, the discard limit and award points come from the engine's answers for that player. A resource no trade can bring (Blight's Herbs) weighs more in production, and costs dearly when the player produces none. Points that only the fog brings a player (Fogsworn) count by how likely the fog is to end the game, and a lead is measured against each player's own target. |
 | Fog | As the fog track fills, shift weight from long-term production to points now. Once the fog has closed, count only points, with Academies as the tiebreak. |
 
 ### Decisions specific to Hexlands
@@ -827,6 +828,67 @@ A third round, the same way, on the three pacts still under the band:
 - Never discarding is worth no more than discarding above 10 cards (32.4% against 31.2%): the bots seldom hold more than ten.
 - Either lift brings Crooked Bones to the edge of the band.
 
+**The pool settled** (rounds four to twelve, 12 December 2026). The list that rounds two and three pointed to was dealt (Pyre with its discard above 5, Overgrowth for a hand of 3 or fewer, Hoard with its boon alone, Crooked Bones paying two more), and five new pacts were measured alone and tuned. The same two measurements as above: alone over 600 games (±3.5 points) unless marked, and dealt over 3,000 games of the pool of fifteen, each pact held in about 800 (±3 points). The dealt games were played with the rules `config.ts` has, but for Greenfinger, which took its 2:1 bank rate for Herbs just after them.
+
+| Pact, as it stands | Alone | Dealt |
+|---|---|---|
+| Wanderlust | 32.9% (1,000 games) | 28.7% |
+| Overgrowth, for a hand of 3 or fewer | 32.3% | 28.0% |
+| Hoard, the boon alone | 31.2% | 27.2% |
+| Omen | 28.4% (1,000 games) | 27.2% |
+| Alchemist's Empty Pocket, discarding above 6 cards | 28.9% | 26.7% |
+| Spire | 31.2% (1,000 games) | 26.7% |
+| Kinship, with an Archmage title worth nothing | 32.5% | 25.5% |
+| Silence | 29.0% (1,000 games) | 25.4% |
+| Stillroom | 28.4% | 24.9% |
+| Fogsworn | 30.4% | 24.3% |
+| Walled Garden, with Herbs at 2:1 with the bank | 28.9% | 23.5% |
+| Pyre, discarding above 5 cards | 31.2% | 23.3% |
+| Undertow | 29.7% (1,000 games) | 22.9% |
+| Crooked Bones, paying two cards more | 27.0% | 21.7% |
+| Greenfinger, before its 2:1 bank rate for Herbs | 21.7% | 19.0% |
+| Greenfinger, with it, as it stands | 25.1% | |
+
+- Fourteen of the fifteen fall between 21.7% and 28.7% dealt. Games end on points 56% of the time and by the fog 44%, after about 60 turns.
+- Greenfinger was the one pact outside. Its 2:1 bank rate for Herbs was chosen after these games; alone it lifts the pact from 21.7% to 25.1%, which still leaves it the weakest of the pool.
+
+What was tried on the way, each alone over 600 games:
+
+| Pact, as tried | Holder wins alone |
+|---|---|
+| Kinship as it was: the Shade steals nothing for it | 37.4% (1,000 games) |
+| Kinship, and it discards above 5 cards | 29.4% |
+| Kinship, and the Archmage title is worth nothing | 32.5% |
+| Alchemist's Empty Pocket, the empty-hand card alone | 32.5% |
+| …with the boil, 30 in 100 boiling away, and no price | 35.5% |
+| …with the boil, 50 in 100 boiling away, and no price | 33.7% |
+| …and it discards above 6 cards | 28.9% |
+| …above 5 cards | 27.8% |
+| …above 4 cards | 18.6% |
+| …above 3 cards | 17.0% |
+| …half its hand at any size | 10.7% |
+| …half its hand at any size, without the boil | 9.3% |
+| Stillroom, the bot's `scrollsOpen` at 0 / 1 / 3 / 6 / 10 | 25.6% / 26.2% / 28.4% / 25.2% / 22.0% |
+| Walled Garden as first written: Gardens pay one more, no Herbs in a bargain | 22.2% |
+| Walled Garden, the boon alone | 27.5% |
+| Walled Garden, Gardens paying two more | 21.6% |
+| Walled Garden, with Herbs at 3:1 with the bank | 22.6% |
+| Walled Garden, with Herbs at 2:1 with the bank | 28.9% |
+| Greenfinger: Gardens pay one more, Quarries one fewer | 21.7% |
+| Greenfinger, Gardens paying two more | 20.3% |
+| Greenfinger, with Herbs at 2:1 with the bank | 25.1% |
+| Greenfinger, Gardens paying two more and Herbs at 2:1 | 25.0% |
+| Greenfinger, the price on the Hunting Grounds instead | 14.8% |
+| Greenfinger, the price on the Crystal tiles instead | 17.1% |
+| Blight, with one bot weight changed (`locked`, `barren`, `lockedShort`, six values) | 10.4% to 19.1% |
+
+- **More of one resource is worth little, and less of one costs a great deal.** A Garden paying one card more is worth 2 or 3 points of win rate, and paying two more is worth no more than one: the holder earns 4.3 cards a turn where a seat without earns 3.6, and wins no more often, because the spare Herbs leave four at a time. A tile type paying one card fewer costs 6 points on Rune Quarries, 10 on Crystal tiles and 13 on the Hunting Grounds.
+- **A price must not close the way out that the boon needs.** Walled Garden's boon makes spare Herbs and its price forbids passing them to a player. A 2:1 rate with the bank gives them a way out, and is worth 7 points.
+- **A discard limit is a steep price for a player who is paid for an empty hand.** Above 5 and above 6 cards cost the Empty Pocket about 7 points; above 4 costs 17. The boil adds 1 to 3 points to the empty-hand card, within what 600 games can tell apart.
+- **No weight rescues Blight.** It is out of the pool, with its rules kept.
+- `scrollsOpen` is what a Stillroom holder who has not yet brewed counts for the scrolls still open to it. At 0 the bot brews at once and gives the scrolls up for nothing; at 10 it never brews. It is 3 in every preset.
+- The arena's card accounting learned three things in these rounds: a card boiled, a card taken for an empty hand, and a potion brewed for one card. The first Stillroom and Empty Pocket runs stopped on that check and were run again.
+
 ## Options for Hard
 
 | Option | Strength | Cost | Verdict |
@@ -869,7 +931,7 @@ A third round, the same way, on the three pacts still under the band:
 - A person at a table of three Hard bots is shown about 23 offers a game. Is that the right amount? `offers` and `offerMargin` set it.
 - Easy takes any offer that helps it at all, and loses far more to Medium and Hard since they bargain. Should it ask for a little more?
 - The bots read every rival's pact, though pacts are sealed from people. Should they be blind to them? Blind, a bot has no memory to learn a pact with, so it would repeat a wasted move every turn. GAME_DESIGN.md has the question.
-- Blight and Hoard win 13% and 8% of dealt games. Other boons and prices are being measured ("Pacts, measured").
+- Greenfinger won 19% of dealt games before it took the 2:1 bank rate for Herbs, and 25% alone with it ("The pool settled"). It is still the weakest pact of the pool.
 - In the game before pacts, the Thorn Covenant wins 40% of the games between four Hard bots, and Overgrowth is worth more than the three other powers together. "What each coven power is worth" has the figures; the choice of what to change is a rules question, noted in GAME_DESIGN.md.
 - Medium takes its best move every time, where the first plan gave it a little noise. Noise light enough to notice costs it its target (see "How Medium's numbers were set"). Does it feel too mechanical to play against?
 
@@ -923,6 +985,7 @@ A third round, the same way, on the three pacts still under the band:
   - The fit is `npm run fit -- play <file> --games 500 --seed <n>`, six times, then `npm run fit -- solve <files>`; the code is in `scripts/fit/`. It also fits the two halves of the games apart, which is where "the two halves agree" comes from.
 - **Bargaining.** Each line of the first table under "Bargains, measured" is `npm run eval -- <bot> --vs <rival> --games 1000`; `hard-quiet` and `medium-quiet` are the same bots with `offers` at 0. The table of four Hard bots is `npm run eval -- hard --vs hard --games 1000`, and its timings come from 40 games played with nothing else running.
   - The pact table is the two commands under "Pacts, measured", run on 12 December 2026: eleven runs of 1,000 games alone, on seed 1, and three of 1,000 dealt. The arena's card accounting held in every game.
+  - "The pool settled" is the same two commands on the same day: `--card <pact>` over 600 games on seed 1, with `--pact` replacing a pact's rules for a run and `--set scrollsOpen=<n>` for the Stillroom rows, and `hard --vs hard --rules standard --games 1000` on seeds 1, 2 and 3 for the dealt column, run after the last change to `config.ts`. The card accounting held in every game of those runs.
   - The coven table is `npm run eval -- hard --vs hard --games 1000 --seed <1 or 2> --rules <variant>` for `covens` (then called `standard`), `no-powers`, `overgrowth-off`, `pyre-off`, `omen-off` and `undertow-4`, the two seeds averaged. The eval prints a coven's share to the whole point unless it is far from level, so a pooled share can be half a point out. The Medium line is `npm run eval -- medium --vs medium --games 1000`.
   - In the browser, on 12 December 2026, on games set up for the purpose: a Hard bot's offer accepted, sealed by the bot and followed by its build; a second one declined, after which the bot made no further offer that turn; an offer for a card the person did not hold, which brought no note and was answered for them; and a person's offer answered by three bots with "has none to give", "accepted" and "declined". No console errors. The first run of this check found a bot repeating an offer it had just withdrawn; that is fixed and has a test.
 - **Games against people.** Two recorded games of people against Hard bots were played again from their records with the engine: the same 284 and 265 moves gave the same final scores. Each offer in them was then put to the bot as it is now. They are two games, and say nothing about a win rate.

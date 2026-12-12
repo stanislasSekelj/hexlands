@@ -68,18 +68,18 @@ export const PACT_INFO: Record<PactId, { name: string; text: string }> = {
   omen: { name: 'Omen', text: 'Twice per game, after rolling, you may reroll the dice.' },
   blight: { name: 'Blight', text: 'Your Mana Crystals trade with the bank at 2:1, but no trade can ever bring you Herbs.' },
   silence: { name: 'Silence', text: 'Every bank trade is 2:1 for you, but you make no bargains with other players.' },
-  kinship: { name: 'Kinship', text: 'The Shade never stops your tiles from paying, but it steals nothing for you.' },
+  kinship: { name: 'Kinship', text: 'The Shade never stops your tiles from paying, but it steals nothing for you, and the title of Archmage is worth nothing to you.' },
   wanderlust: { name: 'Wanderlust', text: 'Your Ley Lines cost only 1 Wandwood, but the Great Ley Line is worth 1 point to you, not 2.' },
   crookedBones: { name: 'Crooked Bones', text: 'Your tiles numbered 2, 3, 11 and 12 pay two cards more, but your 6s and 8s pay one card fewer.' },
   hoard: { name: 'Hoard', text: 'A Wild Surge makes you discard only above 10 cards, not 7.' },
   spire: { name: 'Spire', text: 'Your Academies are paid 3 cards, not 2, but you can build only two of them.' },
   fogsworn: { name: 'Fogsworn', text: 'When the fog ends the game you count 2 points more, but to win before it closes you need 1 point more than your rivals do.' },
   stillroom: { name: 'Stillroom', text: 'A potion costs you one card of its recipe, whichever you choose, but once you have brewed a potion you can never buy a Spell Scroll again.' },
-  greenfinger: { name: 'Greenfinger', text: 'Your Moonlit Gardens pay one card more, but your Rune Quarries pay one card fewer.' },
-  walledGarden: { name: 'Walled Garden', text: 'Your Moonlit Gardens pay one card more, but no bargain with another player can give or bring you Herbs.' },
+  greenfinger: { name: 'Greenfinger', text: 'Your Moonlit Gardens pay one card more and your Herbs trade with the bank at 2:1, but your Rune Quarries pay one card fewer.' },
+  walledGarden: { name: 'Walled Garden', text: 'Your Moonlit Gardens pay one card more and your Herbs trade with the bank at 2:1, but no bargain with another player can give or bring you Herbs.' },
   emptyPocket: {
     name: 'Alchemist’s Empty Pocket',
-    text: 'End your turn holding no cards and you take one of your choice. On every second turn you may boil a card: it becomes another kind, or boils away. But a Wild Surge takes half your hand, however small.',
+    text: 'End your turn holding no cards and you take one of your choice. On every second turn you may boil a card: it becomes another kind, or boils away. But a Wild Surge makes you discard above 6 cards, not 7.',
   },
 };
 

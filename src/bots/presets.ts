@@ -37,7 +37,7 @@ const FULL: Weights = {
   locked: 1.5,
   barren: 2.5,
   lockedShort: 2,
-  scrollsOpen: 1,
+  scrollsOpen: 3,
 };
 
 /**

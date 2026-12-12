@@ -237,6 +237,15 @@ describe('Kinship', () => {
     expect(bagTotal(s.players[0].resources)).toBe(0);
     expect(s.players[1].resources.herbs).toBe(3);
   });
+
+  it('scores nothing for the title of Archmage, where anyone else scores two', () => {
+    const s = table(['kinship', null, null]);
+    s.largestArmy = 0;
+    expect(victoryPoints(s, 0, true)).toBe(0);
+    expect(scoreBreakdown(s, 0).largestArmy).toBe(0);
+    s.largestArmy = 1;
+    expect(victoryPoints(s, 1, true)).toBe(2);
+  });
 });
 
 describe('Wanderlust', () => {
@@ -429,6 +438,15 @@ describe('a sealed pact', () => {
     expect(victoryPoints({ ...v, players: v.players.map((p) => (p.id === 0 ? { ...p, pact: null } : p)) }, 0, false)).toBe(victoryPoints(s, 0, false) + 1);
   });
 
+  it('is sent with the title of Archmage, when the pact scores that title differently', () => {
+    const s = table(['kinship', 'omen', 'spire', 'hoard']);
+    expect(viewFor(s, 1).players[0].pact).toBeNull();
+    s.largestArmy = 0;
+    const v = viewFor(s, 1);
+    expect(v.players[0].pact).toBe('kinship');
+    expect(victoryPoints(v, 0, false)).toBe(victoryPoints(s, 0, false));
+  });
+
   it('stays face up in a game that was begun before pacts were sealed', () => {
     const saved = JSON.parse(JSON.stringify(dealt())) as GameState;
     delete (saved.config as Partial<RulesConfig>).pactsSecret;
@@ -486,6 +504,21 @@ describe('Greenfinger', () => {
     expect(paidOn(null, 'herbs', 'settlement')).toBe(1);
     expect(paidOn(null, 'runestone', 'settlement')).toBe(1);
   });
+
+  it('gives the bank its Herbs at 2:1, and every other card at the rate anyone has', () => {
+    const s = table(['greenfinger', null, null]);
+    expect(tradeRatio(s, 0, 'herbs')).toBe(2);
+    expect(tradeRatio(s, 0, 'runestone')).toBe(4);
+    expect(tradeRatio(s, 1, 'herbs')).toBe(4);
+    s.players[0].resources = hand({ herbs: 2 });
+    expect(applyAction(s, { type: 'bankTrade', give: 'herbs', get: 'runestone' }).players[0].resources).toMatchObject({ herbs: 0, runestone: 1 });
+  });
+
+  it('still bargains over Herbs with other players', () => {
+    const s = table(['greenfinger', null, null]);
+    s.players[0].resources = hand({ herbs: 1 });
+    expect(applyAction(s, { type: 'proposeTrade', give: hand({ herbs: 1 }), get: hand({ runestone: 1 }) }).tradeOffer).not.toBeNull();
+  });
 });
 
 describe('Walled Garden', () => {
@@ -517,10 +550,13 @@ describe('Walled Garden', () => {
     expect(neither.tradeOffer!.responses).toEqual({ 1: 'pending', 2: 'pending' });
   });
 
-  it('still trades Herbs with the bank, both ways', () => {
+  it('still trades Herbs with the bank, both ways, and gives them at 2:1', () => {
     const s = table(['walledGarden', null, null]);
     s.players[0].resources = hand({ herbs: 4, wandwood: 4 });
-    expect(applyAction(s, { type: 'bankTrade', give: 'herbs', get: 'crystals' }).players[0].resources.crystals).toBe(1);
+    expect(tradeRatio(s, 0, 'herbs')).toBe(2);
+    expect(tradeRatio(s, 0, 'wandwood')).toBe(4);
+    const sold = applyAction(s, { type: 'bankTrade', give: 'herbs', get: 'crystals' });
+    expect(sold.players[0].resources).toMatchObject({ herbs: 2, crystals: 1 });
     expect(applyAction(s, { type: 'bankTrade', give: 'wandwood', get: 'herbs' }).players[0].resources.herbs).toBe(5);
   });
 });
@@ -768,18 +804,27 @@ describe("Alchemist's Empty Pocket", () => {
     expect(() => applyChosenBoil(s, 'herbs', 'herbs')).toThrow(RuleError);
   });
 
-  it('loses half its hand to a Wild Surge however small, but never half of one card', () => {
-    const surge = (cards: number) => {
-      const s = table(['emptyPocket', null, null]);
-      s.players[0].resources = hand({ wandwood: cards });
-      s.step = 'roll';
-      resolveRoll(s, [3, 4]);
-      return s;
-    };
-    expect(surge(1).pendingDiscards).toEqual({});
-    expect(surge(1).step).toBe('moveShade');
-    expect(surge(2).pendingDiscards).toEqual({ 0: 1 });
-    expect(surge(5).pendingDiscards).toEqual({ 0: 2 });
+  const surge = (cards: number, rules?: Partial<RulesConfig>) => {
+    const s = table(['emptyPocket', null, null], rules);
+    s.players[0].resources = hand({ wandwood: cards });
+    s.players[1].resources = hand({ wandwood: 7 });
+    s.step = 'roll';
+    resolveRoll(s, [3, 4]);
+    return s;
+  };
+
+  it('discards above 6 cards on a Wild Surge, where anyone else discards above 7', () => {
+    expect(discardLimit(table(['emptyPocket', null, null]), 0)).toBe(6);
+    expect(surge(6).pendingDiscards).toEqual({});
+    expect(surge(7).pendingDiscards).toEqual({ 0: 3 });
+  });
+
+  it('is never asked for half of one card, however low a pact sets the limit', () => {
+    const harsh = withPact('emptyPocket', { emptyHandCard: true, discardLimit: 0 });
+    expect(surge(1, harsh).pendingDiscards).toEqual({});
+    expect(surge(1, harsh).step).toBe('moveShade');
+    expect(surge(2, harsh).pendingDiscards).toEqual({ 0: 1 });
+    expect(surge(5, harsh).pendingDiscards).toEqual({ 0: 2 });
   });
 });
 
