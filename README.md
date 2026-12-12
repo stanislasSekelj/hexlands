@@ -1,12 +1,28 @@
 # Hexlands
 
+![A game of Hexlands in progress: the hex board on a dark table, rival covens' hands at each corner, and the ledger on the right](docs/media/table.jpg)
+
 A dark-fantasy board game for 2–4 players in the browser. Rival covens settle a cursed valley: they gather wandwood, runestone, feathers, herbs and mana crystals, raise Towers and Academies, trade, brew potions in the Cauldron and send the Shade against each other. Every coven is dealt a secret pact that bends the rules for it. The first coven to reach the target score on its own turn wins, unless the Encroaching Fog closes first.
 
 - Play against bots (Easy, Medium, Hard), with friends at one screen, or online with friends on their own devices.
 - No accounts and no installs for players: a friend opens a link and sits down.
-- Everything runs in the browser. Sounds are synthesized live, and the dice are 3D physics.
+- Everything runs in the browser: 3D physics dice, sound effects synthesized live, and an original soundtrack.
 
 The full rules are in [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md). How the bots think, and what was measured while tuning them, is in [docs/BOT_DESIGN.md](docs/BOT_DESIGN.md).
+
+## A look at the game
+
+**Cast the dice.** The bone dice are thrown in 3D. Every tile whose number comes up wakes for the rest of the turn, ringed in gold, and sends out a hooded minion for each card it pays.
+
+![The 3D dice rolling across the board, then two tiles waking](docs/media/dice-roll.gif)
+
+| The minions at work on a woken tile | A rival's spectral hand steals a card |
+|---|---|
+| ![Close-up of woodcutter minions working a forest tile](docs/media/tiles-closeup.gif) | ![A ghostly hand reaches out of the fog and takes a card from the player's hand](docs/media/theft.gif) |
+
+| Choosing the covens | The valley is claimed |
+|---|---|
+| ![The title screen: four hooded covens under a full moon](docs/media/title.jpg) | ![The end-of-game tally, with each player's points by source and every secret pact revealed](docs/media/end.jpg) |
 
 ## Quick start
 
