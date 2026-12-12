@@ -13,7 +13,7 @@ The full rules are in [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md). How the bots t
 You need [Node.js](https://nodejs.org) 22.12 or newer.
 
 ```sh
-git clone https://github.com/<you>/hexlands.git
+git clone https://github.com/stanislasSekelj/hexlands.git
 cd hexlands
 npm install
 npm run dev
