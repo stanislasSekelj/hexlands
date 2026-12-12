@@ -828,29 +828,28 @@ A third round, the same way, on the three pacts still under the band:
 - Never discarding is worth no more than discarding above 10 cards (32.4% against 31.2%): the bots seldom hold more than ten.
 - Either lift brings Crooked Bones to the edge of the band.
 
-**The pool settled** (rounds four to twelve, 12 December 2026). The list that rounds two and three pointed to was dealt (Pyre with its discard above 5, Overgrowth for a hand of 3 or fewer, Hoard with its boon alone, Crooked Bones paying two more), and five new pacts were measured alone and tuned. The same two measurements as above: alone over 600 games (±3.5 points) unless marked, and dealt over 3,000 games of the pool of fifteen, each pact held in about 800 (±3 points). The dealt games were played with the rules `config.ts` has, but for Greenfinger, which took its 2:1 bank rate for Herbs just after them.
+**The pool settled** (rounds four to thirteen, 12 December 2026). The list that rounds two and three pointed to was dealt (Pyre with its discard above 5, Overgrowth for a hand of 3 or fewer, Hoard with its boon alone, Crooked Bones paying two more), and five new pacts were measured alone and tuned. The same two measurements as above: alone over 600 games (±3.5 points) unless marked, and dealt over 3,000 games of the pool of fifteen exactly as `config.ts` has it, each pact held in about 800 (±3 points).
 
 | Pact, as it stands | Alone | Dealt |
 |---|---|---|
-| Wanderlust | 32.9% (1,000 games) | 28.7% |
-| Overgrowth, for a hand of 3 or fewer | 32.3% | 28.0% |
-| Hoard, the boon alone | 31.2% | 27.2% |
-| Omen | 28.4% (1,000 games) | 27.2% |
-| Alchemist's Empty Pocket, discarding above 6 cards | 28.9% | 26.7% |
-| Spire | 31.2% (1,000 games) | 26.7% |
-| Kinship, with an Archmage title worth nothing | 32.5% | 25.5% |
-| Silence | 29.0% (1,000 games) | 25.4% |
-| Stillroom | 28.4% | 24.9% |
-| Fogsworn | 30.4% | 24.3% |
-| Walled Garden, with Herbs at 2:1 with the bank | 28.9% | 23.5% |
-| Pyre, discarding above 5 cards | 31.2% | 23.3% |
-| Undertow | 29.7% (1,000 games) | 22.9% |
-| Crooked Bones, paying two cards more | 27.0% | 21.7% |
-| Greenfinger, before its 2:1 bank rate for Herbs | 21.7% | 19.0% |
-| Greenfinger, with it, as it stands | 25.1% | |
+| Alchemist's Empty Pocket, discarding above 6 cards | 28.9% | 28.3% |
+| Wanderlust | 32.9% (1,000 games) | 27.9% |
+| Hoard, the boon alone | 31.2% | 27.5% |
+| Spire | 31.2% (1,000 games) | 26.9% |
+| Overgrowth, for a hand of 3 or fewer | 32.3% | 26.8% |
+| Omen | 28.4% (1,000 games) | 25.5% |
+| Stillroom | 28.4% | 25.3% |
+| Undertow | 29.7% (1,000 games) | 25.0% |
+| Silence | 29.0% (1,000 games) | 24.8% |
+| Walled Garden, with Herbs at 2:1 with the bank | 28.9% | 23.9% |
+| Kinship, with an Archmage title worth nothing | 32.5% | 23.8% |
+| Fogsworn | 30.4% | 23.7% |
+| Pyre, discarding above 5 cards | 31.2% | 22.4% |
+| Greenfinger, with Herbs at 2:1 with the bank | 25.1% | 21.6% |
+| Crooked Bones, paying two cards more | 27.0% | 21.3% |
 
-- Fourteen of the fifteen fall between 21.7% and 28.7% dealt. Games end on points 56% of the time and by the fog 44%, after about 60 turns.
-- Greenfinger was the one pact outside. Its 2:1 bank rate for Herbs was chosen after these games; alone it lifts the pact from 21.7% to 25.1%, which still leaves it the weakest of the pool.
+- All fifteen fall between 21.3% and 28.3% dealt. Games end on points 56% of the time and by the fog 44%, after about 60 turns.
+- Greenfinger was the one pact outside in the deal before this one, at 19.0%, when it had no bank rate of its own. The rate was chosen then, and lifts it to 21.6% dealt. The other fourteen moved by about 2 points or less between the two deals, which is within what 800 games can tell apart.
 
 What was tried on the way, each alone over 600 games:
 
@@ -931,7 +930,7 @@ What was tried on the way, each alone over 600 games:
 - A person at a table of three Hard bots is shown about 23 offers a game. Is that the right amount? `offers` and `offerMargin` set it.
 - Easy takes any offer that helps it at all, and loses far more to Medium and Hard since they bargain. Should it ask for a little more?
 - The bots read every rival's pact, though pacts are sealed from people. Should they be blind to them? Blind, a bot has no memory to learn a pact with, so it would repeat a wasted move every turn. GAME_DESIGN.md has the question.
-- Greenfinger won 19% of dealt games before it took the 2:1 bank rate for Herbs, and 25% alone with it ("The pool settled"). It is still the weakest pact of the pool.
+- Greenfinger and Crooked Bones are the weakest pacts of the pool, at 21% to 22% of dealt games ("The pool settled"). Nothing is planned for either.
 - In the game before pacts, the Thorn Covenant wins 40% of the games between four Hard bots, and Overgrowth is worth more than the three other powers together. "What each coven power is worth" has the figures; the choice of what to change is a rules question, noted in GAME_DESIGN.md.
 - Medium takes its best move every time, where the first plan gave it a little noise. Noise light enough to notice costs it its target (see "How Medium's numbers were set"). Does it feel too mechanical to play against?
 
@@ -985,7 +984,7 @@ What was tried on the way, each alone over 600 games:
   - The fit is `npm run fit -- play <file> --games 500 --seed <n>`, six times, then `npm run fit -- solve <files>`; the code is in `scripts/fit/`. It also fits the two halves of the games apart, which is where "the two halves agree" comes from.
 - **Bargaining.** Each line of the first table under "Bargains, measured" is `npm run eval -- <bot> --vs <rival> --games 1000`; `hard-quiet` and `medium-quiet` are the same bots with `offers` at 0. The table of four Hard bots is `npm run eval -- hard --vs hard --games 1000`, and its timings come from 40 games played with nothing else running.
   - The pact table is the two commands under "Pacts, measured", run on 12 December 2026: eleven runs of 1,000 games alone, on seed 1, and three of 1,000 dealt. The arena's card accounting held in every game.
-  - "The pool settled" is the same two commands on the same day: `--card <pact>` over 600 games on seed 1, with `--pact` replacing a pact's rules for a run and `--set scrollsOpen=<n>` for the Stillroom rows, and `hard --vs hard --rules standard --games 1000` on seeds 1, 2 and 3 for the dealt column, run after the last change to `config.ts`. The card accounting held in every game of those runs.
+  - "The pool settled" is the same two commands on the same day: `--card <pact>` over 600 games on seed 1, with `--pact` replacing a pact's rules for a run and `--set scrollsOpen=<n>` for the Stillroom rows, and `hard --vs hard --rules standard --games 1000` on seeds 1, 2 and 3 for the dealt column, run after the last change to `config.ts` (Greenfinger's bank rate). The card accounting held in every game of those runs.
   - The coven table is `npm run eval -- hard --vs hard --games 1000 --seed <1 or 2> --rules <variant>` for `covens` (then called `standard`), `no-powers`, `overgrowth-off`, `pyre-off`, `omen-off` and `undertow-4`, the two seeds averaged. The eval prints a coven's share to the whole point unless it is far from level, so a pooled share can be half a point out. The Medium line is `npm run eval -- medium --vs medium --games 1000`.
   - In the browser, on 12 December 2026, on games set up for the purpose: a Hard bot's offer accepted, sealed by the bot and followed by its build; a second one declined, after which the bot made no further offer that turn; an offer for a card the person did not hold, which brought no note and was answered for them; and a person's offer answered by three bots with "has none to give", "accepted" and "declined". No console errors. The first run of this check found a bot repeating an offer it had just withdrawn; that is fixed and has a test.
 - **Games against people.** Two recorded games of people against Hard bots were played again from their records with the engine: the same 284 and 265 moves gave the same final scores. Each offer in them was then put to the bot as it is now. They are two games, and say nothing about a win rate.

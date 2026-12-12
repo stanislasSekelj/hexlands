@@ -236,28 +236,28 @@ Switches, all in `config.ts`:
 
   - Seven of the nine pacts in the pool fell between 19% and 30% when dealt. Blight and Hoard did not; the second measurement, below, is the pool after they and four others were changed.
   - The bots know every pact from the first turn. With pacts sealed, people learn Hoard's weakness at the first theft and Kinship's at the first roll on the Shade's tile, so the figures should hold after a few turns of a game between people; nothing here measures people.
-- **Pacts, second measurement** (12 December 2026, the same method; BOT_DESIGN.md has every variant tried, under "The pool settled"). The pool of fifteen as `config.ts` has it, with one exception: the dealt column was measured just before Greenfinger took its 2:1 bank rate for Herbs. "Alone" is over 600 or 1,000 games; "dealt" is 3,000 games, each pact held in about 800, within about ±3 points.
+- **Pacts, second measurement** (12 December 2026, the same method; BOT_DESIGN.md has every variant tried, under "The pool settled"). The pool of fifteen as `config.ts` has it. "Alone" is over 600 or 1,000 games; "dealt" is 3,000 games, each pact held in about 800, within about ±3 points.
 
   | Pact | Alone | Dealt | |
   |---|---|---|---|
-  | Wanderlust | 32.9% | 28.7% | |
-  | Overgrowth | 32.3% | 28.0% | Was 46% before its limit of 3 cards. |
-  | Hoard | 31.2% | 27.2% | Was 8% with its price. |
-  | Omen | 28.4% | 27.2% | |
-  | Alchemist's Empty Pocket | 28.9% | 26.7% | 36% alone with no price, 11% with half the hand lost to every Wild Surge. |
-  | Spire | 31.2% | 26.7% | |
-  | Kinship | 32.5% | 25.5% | Was 37% alone before the Archmage title counted for nothing. |
-  | Silence | 29.0% | 25.4% | |
-  | Stillroom | 28.4% | 24.9% | |
-  | Fogsworn | 30.4% | 24.3% | |
-  | Walled Garden | 28.9% | 23.5% | Was 22% alone before Herbs traded 2:1 with the bank. |
-  | Pyre | 31.2% | 23.3% | Was 31% dealt before its price. |
-  | Undertow | 29.7% | 22.9% | |
-  | Crooked Bones | 27.0% | 21.7% | |
-  | Greenfinger | 25.1% | 19.0% | The weakest. Alone is with Herbs at 2:1 with the bank; dealt is from before it, when it won 21.7% alone. |
+  | Alchemist's Empty Pocket | 28.9% | 28.3% | 36% alone with no price, 11% with half the hand lost to every Wild Surge. |
+  | Wanderlust | 32.9% | 27.9% | |
+  | Hoard | 31.2% | 27.5% | Was 8% with its price. |
+  | Spire | 31.2% | 26.9% | |
+  | Overgrowth | 32.3% | 26.8% | Was 46% before its limit of 3 cards. |
+  | Omen | 28.4% | 25.5% | |
+  | Stillroom | 28.4% | 25.3% | |
+  | Undertow | 29.7% | 25.0% | |
+  | Silence | 29.0% | 24.8% | |
+  | Walled Garden | 28.9% | 23.9% | Was 22% alone before Herbs traded 2:1 with the bank. |
+  | Kinship | 32.5% | 23.8% | Was 37% alone before the Archmage title counted for nothing. |
+  | Fogsworn | 30.4% | 23.7% | |
+  | Pyre | 31.2% | 22.4% | Was 31% dealt before its price. |
+  | Greenfinger | 25.1% | 21.6% | Was 22% alone and 19% dealt before Herbs traded 2:1 with the bank. |
+  | Crooked Bones | 27.0% | 21.3% | |
 
-  - Fourteen of the fifteen fall between 21.7% and 28.7% when dealt.
-  - **Greenfinger was the one outside,** at 19%. Without Runestone its holder built 1.3 Towers and 2.9 Ley Lines a game, where the holder of Walled Garden builds 1.8 and 4.5. Gardens paying two more did not help (20% alone), and the price on another tile was worse (15% on the Hunting Grounds, 17% on Crystal tiles). Of three ways on (keep it as the hard pact of the pool, add Herbs at 2:1 with the bank, or take it out), the game's author chose the bank rate. It wins 25% alone with it, and is still the weakest pact of the pool.
+  - All fifteen fall between 21.3% and 28.3% when dealt.
+  - **Greenfinger was the one outside,** at 19% dealt. Without Runestone its holder built 1.3 Towers and 2.9 Ley Lines a game, where the holder of Walled Garden builds 1.8 and 4.5. Gardens paying two more did not help (20% alone), and the price on another tile was worse (15% on the Hunting Grounds, 17% on Crystal tiles). Of three ways on (keep it as the hard pact of the pool, add Herbs at 2:1 with the bank, or take it out), the game's author chose the bank rate.
   - No pact uses `needsPeople` yet. Usury would, if it comes back in a milder form.
   - Bots held every pact in these games. A person may do more with Stillroom's cheap potions or the Empty Pocket's boil than a bot does, and nothing here measures that.
 - **Should the bots be blind to rivals' pacts?** They read them today. Blind, a bot would send the Shade to a Kinship holder's tile, or offer trades to a Silence holder, until it learned otherwise, and it has no memory to learn with. Both ways are fair to argue: the bots see no hidden cards, and a pact is hidden too.
