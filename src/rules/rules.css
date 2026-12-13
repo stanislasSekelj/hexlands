@@ -907,7 +907,7 @@ h4 {
   color: var(--ink);
   margin: 10px 0 4px;
 }
-.back {
+.close-book {
   margin-top: 28px;
   font-family: 'Grenze Gotisch', serif;
   font-style: normal;
@@ -918,7 +918,7 @@ h4 {
   text-decoration: none;
   clip-path: polygon(1% 12%, 5% 0, 96% 5%, 100% 30%, 99% 90%, 94% 100%, 3% 95%, 0 70%);
 }
-.back:hover {
+.close-book:hover {
   background: #47301f;
 }
 

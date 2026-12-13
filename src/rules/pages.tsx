@@ -164,7 +164,7 @@ function CloseBook() {
     }, 250);
   };
   return (
-    <button className="back" onClick={close}>
+    <button className="close-book" onClick={close}>
       Close the book
     </button>
   );
