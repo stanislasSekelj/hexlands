@@ -7,6 +7,7 @@ import type { After } from './clock';
 import { GuestRoom } from './guest';
 import { HostRoom, type HostOptions, type RoomInfo, type TableSeat } from './host';
 import type { Session } from './session';
+import type { TableEvent } from './table';
 import { newSecret } from './wire';
 
 // With VITE_TEST_RELAY set (ws://host:port) the same tests run against a relay
@@ -232,6 +233,34 @@ describe('a game in a room', () => {
     }
     expect(h.moves.filter((m) => m.by === 2).length).toBeGreaterThan(4);
     expect(a.heard.refused).toEqual([]);
+  });
+});
+
+describe('the creatures on the table', () => {
+  it('sends the host\'s creatures to every guest, and a squash to everyone else under the squasher\'s own seat', async () => {
+    const { h, a, b } = await seated();
+    const heard = { host: [] as TableEvent[], a: [] as TableEvent[], b: [] as TableEvent[] };
+    h.room.listen({ table: (e) => heard.host.push(e) });
+    a.room.listen({ table: (e) => heard.a.push(e) });
+    b.room.listen({ table: (e) => heard.b.push(e) });
+
+    h.room.tell({ k: 'critter', id: 4, kind: 'rat', lane: 6, reverse: false, duration: 5.5 });
+    await until('the creature to reach both', () => heard.a.length === 1 && heard.b.length === 1);
+    expect(heard.b[0]).toEqual({ k: 'critter', id: 4, kind: 'rat', lane: 6, reverse: false, duration: 5.5 });
+
+    // Jory claims to be the host's seat: the host knows better.
+    a.room.tell({ k: 'squash', id: 4, n: 1, x: 7, y: 55, by: 0 });
+    await until('the squash to reach the host and the other friend', () => heard.host.length === 1 && heard.b.length === 2);
+    expect(heard.host[0]).toEqual({ k: 'squash', id: 4, n: 1, x: 7, y: 55, by: 1 });
+    expect(heard.b[1]).toEqual(heard.host[0]);
+
+    // A second friend squashing the same time over, or another creature, is not passed on.
+    b.room.tell({ k: 'squash', id: 4, n: 1, x: 7, y: 55, by: 2 });
+    b.room.tell({ k: 'squash', id: 3, n: 1, x: 7, y: 55, by: 2 });
+    h.room.tell({ k: 'squash', id: 4, n: 1, x: 7, y: 55, by: 0 });
+    await new Promise((r) => setTimeout(r, 150));
+    expect(heard.host).toHaveLength(1);
+    expect(heard.b).toHaveLength(2);
   });
 });
 

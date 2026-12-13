@@ -4,6 +4,7 @@
 // scripts/relay.mjs for its side of the wire, and worker/relay.ts).
 
 import type { Action, CovenId, GameState, PlayerId } from '../engine';
+import type { TableEvent } from './table';
 
 /** A seat as the room shows it before the game starts. */
 export interface LobbySeat {
@@ -24,7 +25,9 @@ export type GuestMessage =
   | { k: 'hello'; token: string; name: string }
   /** Before the game: move to another free seat. */
   | { k: 'sit'; seat: number }
-  | { k: 'act'; action: Action };
+  | { k: 'act'; action: Action }
+  /** A creature on the table squashed from this screen (table.ts). */
+  | { k: 'table'; e: TableEvent };
 
 export type HostMessage =
   | { k: 'lobby'; seats: LobbySeat[]; you: number | null; points: number }
@@ -47,7 +50,9 @@ export type HostMessage =
   /** The game has begun, and this guest has no seat in it. */
   | { k: 'full' }
   /** The host has closed the room. */
-  | { k: 'shut' };
+  | { k: 'shut' }
+  /** A creature crossing the table, or one squashed (table.ts). */
+  | { k: 'table'; e: TableEvent };
 
 /** Why the relay closed a connection for good. */
 export const CLOSED = { noRoom: 4404, taken: 4403, replaced: 4409, full: 4429 } as const;
