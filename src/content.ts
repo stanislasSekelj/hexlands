@@ -6,6 +6,9 @@ import type { Controller, CovenId, DevCardType, PactId, PotionId, Resource, Step
 export const GAME_TITLE = 'Hexlands';
 export const GAME_SUBTITLE = 'A game of covens, curses and claimed ground';
 
+/** The book of rules (rules.html), opened from the game in a tab of its own. */
+export const RULES_URL = `${import.meta.env.BASE_URL}rules.html`;
+
 /** color: on the dark board; ink: drawn on paper */
 export const RESOURCE_INFO: Record<Resource, { name: string; color: string; ink: string }> = {
   wandwood: { name: 'Wandwood', color: '#6e8a5a', ink: '#3d5a2a' },

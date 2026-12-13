@@ -20,4 +20,10 @@ function rooms(): Plugin {
 export default defineConfig({
   plugins: [react(), rooms()],
   server: { port: 5173 },
+  // Two pages: the game, and the book of rules it links to (opened in a new tab).
+  build: {
+    rollupOptions: {
+      input: { game: 'index.html', rules: 'rules.html' },
+    },
+  },
 });

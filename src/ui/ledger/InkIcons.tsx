@@ -1,9 +1,17 @@
 // Small pen-drawn icons for the ledger, all in one hand: 24-unit grid, 1.6
 // stroke, round joins, drawn in the current ink color.
 
-type Tool = 'hum' | 'humOff' | 'bell' | 'bellOff' | 'pace' | 'paceFast' | 'leave' | 'sound';
+type Tool = 'hum' | 'humOff' | 'bell' | 'bellOff' | 'pace' | 'paceFast' | 'leave' | 'sound' | 'rules';
 
 const TOOL_PATHS: Record<Tool, React.ReactNode> = {
+  // An open book: the book of rules.
+  rules: (
+    <>
+      <path d="M12 6.5 C9.8 5 6.8 4.6 3.5 5 V18.5 C6.8 18.1 9.8 18.5 12 20 C14.2 18.5 17.2 18.1 20.5 18.5 V5 C17.2 4.6 14.2 5 12 6.5 Z" />
+      <path d="M12 6.5 V20" />
+      <path d="M6 9 C7.6 8.8 9 9 10 9.6 M6 12 C7.6 11.8 9 12 10 12.6 M14 9.6 C15 9 16.4 8.8 18 9" />
+    </>
+  ),
   // A tuning fork: the sound settings.
   sound: (
     <>
