@@ -194,6 +194,11 @@ export const drink = () => fire('drink');
 export const clink = () => fire('clink');
 /** A button pressed. */
 export const uiClick = () => fire('click');
+/** A creature on the table squashed under a palm: a soft pat, and its squeal. */
+export const squeal = (kind: 'rat' | 'beetle') => {
+  fire('thud', { vol: 0.022, click: 0.15, f1: 90 });
+  fire(kind === 'rat' ? 'squeak' : 'chirp');
+};
 
 /** A short sting when a coven joins the table. */
 export const covenSting = (coven: 'ashen' | 'drowned' | 'thorn' | 'hollow') => fire(coven);

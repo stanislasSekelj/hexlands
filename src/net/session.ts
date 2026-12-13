@@ -3,6 +3,7 @@
 // this screen alone, here for a room, or on a friend's computer.
 
 import { applyAction, type Action, type GameState, type PlayerId } from '../engine';
+import type { TableEvent } from './table';
 
 export interface SessionListener {
   /** A new position. `action` is the move that led to it, when this screen runs the game; null for a guest. */
@@ -11,6 +12,8 @@ export interface SessionListener {
   refused?(why: string): void;
   /** `away`, `live` or `room` changed. */
   status?(): void;
+  /** In a room: something happened on the table at another screen (table.ts). */
+  table?(event: TableEvent): void;
 }
 
 export interface Session {
@@ -32,6 +35,8 @@ export interface Session {
    * the answer is a new position, or `refused`.
    */
   play(action: Action): void;
+  /** In a room: tells the other screens what happened on the table here. Absent on a screen alone. */
+  tell?(event: TableEvent): void;
   listen(listener: SessionListener): () => void;
 }
 

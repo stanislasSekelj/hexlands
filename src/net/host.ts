@@ -9,6 +9,7 @@ import { readAction } from './actions';
 import { after as hiddenTabClock, type After } from './clock';
 import { openLink, type Link } from './link';
 import type { OnApplied, Session, SessionListener } from './session';
+import { readTableEvent, type TableEvent } from './table';
 import { cleanName, CLOSED, isSecret, newRoomCode, newSecret, roomAddress, type GuestMessage, type HostMessage, type LobbySeat, type Position } from './wire';
 
 /** A seat as the host has set the table: `name` is used unless a friend plays it, who brings their own. */
@@ -77,6 +78,11 @@ function readGuestMessage(d: unknown): Heard | null {
   if (m.k === 'sit') return Number.isInteger(m.seat) ? { k: 'sit', seat: m.seat as number } : null;
   // A move that cannot be read is still answered, so the guest's screen is not left waiting.
   if (m.k === 'act') return { k: 'act', action: readAction(m.action) };
+  // A guest only squashes: the creatures are sent out from here.
+  if (m.k === 'table') {
+    const e = readTableEvent(m.e);
+    return e?.k === 'squash' ? { k: 'table', e } : null;
+  }
   return null;
 }
 
@@ -103,6 +109,8 @@ export class HostRoom implements Session {
   private n = 0;
   private cancelBot: (() => void) | null = null;
   private closed = false;
+  /** The creature on the table now, and how many times it has been squashed, and when last. */
+  private critter = { id: -1, n: 0, at: 0 };
 
   constructor(private readonly options: HostOptions) {
     this.code = options.saved?.code ?? newRoomCode();
@@ -129,6 +137,15 @@ export class HostRoom implements Session {
   listen(listener: SessionListener): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
+  }
+
+  /** Sends a creature out across every screen, or tells them it was squashed here. */
+  tell(event: TableEvent): void {
+    if (!this.game) return;
+    if (event.k === 'critter') this.critter = { id: event.id, n: 0, at: 0 };
+    else if (event.id !== this.critter.id || event.n <= this.critter.n) return;
+    else this.critter = { id: event.id, n: event.n, at: Date.now() };
+    this.broadcast({ k: 'table', e: event });
   }
 
   // ── Before the game ───────────────────────────────────────────────────────
@@ -217,6 +234,7 @@ export class HostRoom implements Session {
     if (!message) return;
     if (message.k === 'hello') this.hello(from, message.token, message.name);
     else if (message.k === 'sit') this.sit(from, message.seat);
+    else if (message.k === 'table') this.squashed(from, message.e);
     else this.act(from, message.action);
   }
 
@@ -376,6 +394,21 @@ export class HostRoom implements Session {
       if (seat !== -1) this.send(id, { k: 'pos', n: this.n, state: slim(viewFor(next, seat)) });
     }
     this.wakeBots(showTime(action, prev, next));
+  }
+
+  /**
+   * A guest squashed the creature on the table: the first to squash it each
+   * time wins, and everyone else is shown their hand doing it.
+   */
+  private squashed(from: string, e: TableEvent): void {
+    const member = this.memberAt(from);
+    const seat = member ? this.owners.indexOf(member.token) : -1;
+    const c = this.critter;
+    if (!this.game || seat === -1 || e.k !== 'squash' || e.id !== c.id || e.n !== c.n + 1 || Date.now() - c.at < 300) return;
+    const event: TableEvent = { ...e, by: seat };
+    this.critter = { id: c.id, n: e.n, at: Date.now() };
+    this.broadcast({ k: 'table', e: event });
+    for (const l of [...this.listeners]) l.table?.(event);
   }
 
   /** If the game now waits for a bot, lets it move once it has thought and the table has seen the last move. */

@@ -402,6 +402,30 @@ export function droneSynth(c: BaseAudioContext, out: AudioNode, t: number, p: Pr
   };
 }
 
+/** A small creature's squeal: `count` quick chirps, each sliding up and back down, with a flutter. */
+const squeak: Synth = (c, out, t, p) => {
+  let s = t;
+  for (let i = 0; i < p.count; i++) {
+    const f = vary(p.pitch, p.pv) * (1 - i * p.fall);
+    const len = vary(p.len, 15);
+    const o = osc(c, WAVES[p.wave] ?? 'sine', f * 0.8);
+    o.frequency.setValueAtTime(f * 0.8, s);
+    o.frequency.exponentialRampToValueAtTime(f * p.rise, s + len * 0.35);
+    o.frequency.exponentialRampToValueAtTime(f * 0.85, s + len);
+    const lfo = osc(c, 'sine', p.flutter);
+    const depth = gn(c, f * 0.04);
+    lfo.connect(depth).connect(o.frequency);
+    const g = gn(c);
+    env(g, s, 0.004, p.vol, len);
+    o.connect(g).connect(out);
+    o.start(s);
+    lfo.start(s);
+    o.stop(s + len + 0.05);
+    lfo.stop(s + len + 0.05);
+    s += len + vary(p.sp, 30);
+  }
+};
+
 // ── The sounds and their settings ───────────────────────────────────────────
 
 /** Bell settings left at the game's original sound, for bells not yet reworked in the lab. */
@@ -428,6 +452,9 @@ export const SOUNDS = {
   hollow: { synth: hollow, p: { tune: 642, sp: 0.105, dec: 0.45, vol: 0.02, wave: 2, bell: 0.27, echo: 1.48 } },
   clink: { synth: clink, p: { count: 2, sp: 0.05, f: 660, dec: 0.22, vol: 0.05, tick: 0.17, pv: 5, echo: 0.22 } },
   click: { synth: click, p: { f: 5560, dec: 0.023, body: 0.86, bodyF: 160, vol: 0.16, echo: 0 } },
+  // A rat and a beetle squashed on the table: kept quiet, under everything else.
+  squeak: { synth: squeak, p: { count: 3, pitch: 3300, pv: 8, fall: 0.07, rise: 1.3, len: 0.075, sp: 0.03, wave: 1, flutter: 42, vol: 0.022, echo: 0.12 } },
+  chirp: { synth: squeak, p: { count: 2, pitch: 5600, pv: 6, fall: 0.04, rise: 1.15, len: 0.035, sp: 0.025, wave: 0, flutter: 70, vol: 0.016, echo: 0.08 } },
 } satisfies Record<string, { synth: Synth; p: Preset }>;
 
 export type SoundId = keyof typeof SOUNDS;

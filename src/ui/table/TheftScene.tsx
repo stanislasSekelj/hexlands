@@ -371,7 +371,7 @@ const WISPS = [
   'M132 260 C142 294 124 320 137 350 C144 370 131 388 139 404',
 ];
 
-function SpectralHand({ player }: { player: Player }) {
+export function SpectralHand({ player }: { player: Player }) {
   const id = useId();
   const glow = mix(player.color, '#ffffff', 0.35);
   return (

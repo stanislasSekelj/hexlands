@@ -4,6 +4,7 @@
 import type { Action, GameState, PlayerId } from '../engine';
 import { openLink, type Link } from './link';
 import type { Session, SessionListener } from './session';
+import { readTableEvent, type TableEvent } from './table';
 import { CLOSED, roomAddress, type GuestMessage, type HostMessage, type LobbySeat } from './wire';
 
 /**
@@ -85,6 +86,11 @@ export class GuestRoom implements Session {
   listen(listener: SessionListener): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
+  }
+
+  /** Tells the host, and through it the table, that a creature was squashed here. */
+  tell(event: TableEvent): void {
+    if (this.live && this.phase === 'game' && event.k === 'squash') this.say({ k: 'table', e: event });
   }
 
   /** Before the game: moves to another free seat. */
@@ -191,6 +197,11 @@ export class GuestRoom implements Session {
       case 'shut':
         this.finish('shut');
         break;
+      case 'table': {
+        const e = readTableEvent(m.e);
+        if (e) for (const l of [...this.listeners]) l.table?.(e);
+        return;
+      }
     }
     this.changed();
   }

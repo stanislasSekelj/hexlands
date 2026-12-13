@@ -1332,16 +1332,23 @@ input {
 .seats-2 .seat:nth-child(2) .seat-name { left: auto; right: calc(var(--hand-w) * 0.9); top: 10px; transform: rotate(-1.5deg); }
 .seat:nth-child(4) .seat-name { right: calc(var(--hand-w) * 0.9); bottom: 10px; transform: rotate(2deg); }
 
-/* Creatures on the table, seen from above. */
+/* Creatures on the table, seen from above. Above the board's layer, whose
+   box covers the whole table, so they can be clicked: they keep to the margins. */
 .table-critters {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 3;
   pointer-events: none;
 }
 .table-critter {
   position: absolute;
   filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.7));
+  pointer-events: auto;
+  cursor: pointer;
+  /* A little more to hit than the creature itself. */
+  padding: 8px;
+  margin: -8px;
+  touch-action: none;
 }
 .table-critter.rat {
   top: 108%;
@@ -1411,6 +1418,113 @@ input {
 @keyframes scuttle {
   from { translate: 0 -1.2px; }
   to { translate: 0 1.2px; }
+}
+
+/* Squashed (TableCritters.tsx): stopped where it was hit, its middle on the
+   spot, flattened wide under the palm with its legs flung out to the sides. */
+.table-critter.held,
+.table-critter.squashed,
+.table-critter.fleeing {
+  animation: none;
+  translate: -50% -50%;
+}
+.table-critter .splay,
+.table-critter .dazed-eyes {
+  display: none;
+}
+.table-critter.squashed .splay,
+.table-critter.squashed .dazed-eyes {
+  display: inline;
+}
+.table-critter.squashed .legs-a,
+.table-critter.squashed .legs-b,
+.table-critter.squashed .eyes {
+  display: none;
+}
+.table-critter.held .body,
+.table-critter.held .tail,
+.table-critter.held .legs-a,
+.table-critter.held .legs-b,
+.table-critter.squashed .body,
+.table-critter.squashed .tail {
+  animation: none;
+}
+.table-critter.squashed {
+  cursor: default;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.8));
+}
+.table-critter.squashed svg {
+  animation: splat 1.6s ease-out both;
+}
+@keyframes splat {
+  0% { transform: scale(1.75, 0.5); }
+  10% { transform: scale(1.3, 0.84); }
+  70% { transform: scale(1.34, 0.86); }
+  100% { transform: scale(1.24, 0.9); }
+}
+/* The splayed legs twitch, each in its own time. */
+.table-critter .splay .limb {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: twitch 0.42s ease-in-out infinite alternate;
+}
+.table-critter .splay .limb:nth-child(2) { animation-delay: -0.13s; animation-duration: 0.37s; }
+.table-critter .splay .limb:nth-child(3) { animation-delay: -0.27s; animation-duration: 0.5s; }
+.table-critter .splay .limb:nth-child(4) { animation-delay: -0.05s; animation-duration: 0.33s; }
+.table-critter .splay .limb:nth-child(5) { animation-delay: -0.2s; animation-duration: 0.46s; }
+.table-critter .splay .limb:nth-child(6) { animation-delay: -0.31s; animation-duration: 0.39s; }
+@keyframes twitch {
+  from { transform: rotate(-9deg); }
+  to { transform: rotate(11deg); }
+}
+/* The thump of the palm: a ring of dust off the table. */
+.critter-splat {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 90%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+  border: 2px solid rgba(150, 128, 104, 0.4);
+  pointer-events: none;
+  animation: splat-dust 0.6s ease-out forwards;
+}
+@keyframes splat-dust {
+  from { scale: 0.5; opacity: 1; }
+  to { scale: 2.4; opacity: 0; border-width: 0.5px; }
+}
+/* Getting up again: still a bit flat, rocking as it limps off. */
+.table-critter.fleeing svg {
+  animation: dazed 0.32s ease-in-out infinite alternate;
+}
+.table-critter.beetle.fleeing svg {
+  animation-duration: 0.6s;
+}
+@keyframes dazed {
+  from { transform: rotate(-8deg) scale(1.08, 0.95); }
+  to { transform: rotate(8deg) scale(1.04, 0.97); }
+}
+.table-critter.rat.fleeing .legs-a,
+.table-critter.rat.fleeing .legs-b {
+  animation-duration: 0.2s;
+}
+/* Another player's hand, come from their seat to squash it. */
+.squash-reach {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  filter: drop-shadow(0 14px 16px rgba(0, 0, 0, 0.6));
+}
+.squash-reach,
+.squash-reach * {
+  pointer-events: none !important;
+}
+.seat.reaching .hand-arm {
+  transform: rotate(var(--rot)) translateY(70%);
+  opacity: 0;
+  transition-duration: 0.25s;
 }
 
 /* ── Tile life ──────────────────────────────────────────

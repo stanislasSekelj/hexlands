@@ -184,7 +184,7 @@ export function GameScreen({
     <div className="game" style={{ ['--player' as string]: me.color, ['--player-ink' as string]: COVEN_INFO[me.coven].ink }}>
       <TableSurface />
       <main className="board-area">
-        <TableCritters />
+        <TableCritters session={session} seat={session.kind === 'local' ? null : (s.players.find(isHere)?.id ?? null)} players={s.players} />
         <div className={`seats seats-${s.players.length}`} aria-hidden>
           {seated.map((p) => (
             <div
