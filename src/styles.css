@@ -273,12 +273,18 @@ input {
   display: flex;
   gap: 4px;
 }
-.paper button.tool {
+.paper button.tool,
+.paper a.tool {
   color: var(--ink-2);
   line-height: 0;
   padding: 5px;
   border-radius: 50%;
 }
+.paper a.tool:focus-visible {
+  outline: 1.5px dashed var(--ink);
+  outline-offset: 3px;
+}
+.paper a.tool:hover,
 .paper button.tool:hover:not(:disabled) {
   color: var(--ink);
   background: rgba(90, 60, 30, 0.12);

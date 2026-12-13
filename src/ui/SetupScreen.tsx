@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CONTROLLER_INFO, COVEN_INFO, GAME_TITLE } from '../content';
+import { CONTROLLER_INFO, COVEN_INFO, GAME_TITLE, RULES_URL } from '../content';
 import { BOT_LEVELS, COVENS, GAME_LENGTHS, isBot, type Controller, type CovenId, type GameLength } from '../engine';
 import type { HostRoom, TableSeat } from '../net/host';
 import { copyText, inviteLink, inviteOrigins } from './invite';
@@ -298,6 +298,9 @@ export function SetupScreen({
               Shuffle turn order
             </button>
           )}
+          <a className="link-button" href={RULES_URL} target="_blank" rel="noopener">
+            The rules
+          </a>
           <div className="length-choice" role="radiogroup" aria-label="Points to win">
             Play to
             {LENGTHS.map((l) => (

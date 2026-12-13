@@ -1,0 +1,1270 @@
+/* The book of rules: a leather-bound book lying open on the game's oak table.
+   Pages are set at a fixed size (600 × 840) and the whole book is scaled to the
+   window, so every page breaks where it was set. Same inks as the ledger. */
+:root {
+  --page: #e4d8bc;
+  --ink: #2b1d15;
+  --ink-2: #6a5444;
+  --ink-3: #9a8570;
+  --rule: rgba(88, 58, 34, 0.28);
+  --blood-ink: #8a2318;
+  --gold: #b39255;
+  --candle-paper: #d8c7a2;
+  font-family: 'IM Fell English', Georgia, serif;
+  color: var(--ink);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#rules {
+  margin: 0;
+  height: 100%;
+  background: #0b0607;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* ── The table and the book on it ───────────────────────────── */
+.rules-room {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+.table-surface {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.candle-pool {
+  animation: candle 7s ease-in-out infinite;
+}
+@keyframes candle {
+  0%, 100% { opacity: 1; }
+  23% { opacity: 0.86; }
+  31% { opacity: 0.97; }
+  58% { opacity: 0.9; }
+  74% { opacity: 1; }
+  80% { opacity: 0.88; }
+}
+
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: center;
+}
+.book {
+  position: absolute;
+  top: 0;
+  touch-action: pan-y;
+}
+
+/* The boards: dark plum leather with a blind-tooled line, a shadow on the table. */
+.boards {
+  position: absolute;
+  inset: 0;
+  border-radius: 9px;
+  background-color: #2a1219;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.05 0 0 0 0 0.02 0 0 0 0 0.03 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 70% 60% at 40% 35%, rgba(120, 52, 62, 0.35), transparent 70%),
+    linear-gradient(160deg, #3a1a22, #1d0b10);
+  box-shadow:
+    0 2px 0 rgba(255, 220, 190, 0.06) inset,
+    0 0 0 1px #0c0406,
+    0 18px 30px rgba(0, 0, 0, 0.55),
+    0 40px 90px rgba(0, 0, 0, 0.6);
+}
+.boards::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(179, 146, 85, 0.22);
+}
+.two-up .boards::after {
+  /* the spine, between the boards */
+  content: '';
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: calc(50% - 14px);
+  width: 28px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #1a090d, #3b1b23 45%, #3b1b23 55%, #1a090d);
+}
+
+.leaves {
+  position: absolute;
+  perspective: 2600px;
+}
+.slot {
+  position: absolute;
+  top: 0;
+  width: 600px;
+  height: 840px;
+}
+.two-up .slot.left {
+  left: 0;
+}
+.two-up .slot.right {
+  left: 600px;
+}
+.one-up .slot.right {
+  left: 0;
+}
+
+/* The edges of the pages not in view, stacked under the open leaves. */
+.stack {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  background: repeating-linear-gradient(90deg, #cbbb98 0 1px, #a8977a 1px 2px);
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+}
+.stack-left {
+  right: 100%;
+  border-radius: 3px 0 0 3px;
+}
+.stack-right {
+  left: 100%;
+  border-radius: 0 3px 3px 0;
+}
+
+.gutter {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 40px);
+  width: 80px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(60, 36, 18, 0.1) 30%,
+    rgba(40, 22, 10, 0.42) 48%,
+    rgba(20, 10, 4, 0.55) 50%,
+    rgba(40, 22, 10, 0.4) 52%,
+    rgba(60, 36, 18, 0.1) 70%,
+    transparent
+  );
+  z-index: 2;
+}
+
+/* A ribbon marker hanging out of the bottom of the book. */
+.ribbon {
+  position: absolute;
+  bottom: -46px;
+  left: calc(50% + 38px);
+  width: 15px;
+  height: 78px;
+  background: linear-gradient(90deg, #4e0f12, #7c1d1d 40%, #5a1315);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
+  box-shadow: 0 0 2px #000;
+  z-index: 0;
+}
+.one-up .ribbon {
+  left: 70%;
+}
+
+/* ── A page ──────────────────────────────────────────────────── */
+.page {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: var(--page);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.33 0 0 0 0 0.22 0 0 0 0 0.12 0.62 0 0 0 -0.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 55% 35% at 22% 30%, rgba(146, 104, 58, 0.1), transparent 70%),
+    radial-gradient(ellipse 45% 30% at 78% 76%, rgba(146, 104, 58, 0.1), transparent 70%),
+    radial-gradient(ellipse 40% 26% at 60% 10%, rgba(255, 249, 232, 0.3), transparent 70%);
+  font-size: 16px;
+  line-height: 1.38;
+  hyphens: auto;
+}
+/* The paper curves down into the gutter and darkens at its edges. */
+.page.left {
+  box-shadow: inset -26px 0 34px -22px rgba(70, 42, 18, 0.55), inset 10px 0 18px -14px rgba(70, 42, 18, 0.35);
+  border-radius: 4px 0 0 4px;
+}
+.page.right {
+  box-shadow: inset 26px 0 34px -22px rgba(70, 42, 18, 0.55), inset -10px 0 18px -14px rgba(70, 42, 18, 0.35);
+  border-radius: 0 4px 4px 0;
+}
+.one-up .page.right {
+  border-radius: 2px 4px 4px 2px;
+}
+.page.blank {
+  box-shadow: inset 0 0 40px rgba(70, 42, 18, 0.35);
+}
+
+.running-head {
+  position: absolute;
+  top: 24px;
+  left: 66px;
+  right: 66px;
+  margin: 0;
+  font-style: italic;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  text-align: center;
+  letter-spacing: 0.03em;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--rule);
+}
+.folio {
+  position: absolute;
+  bottom: 22px;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 16px;
+  color: var(--ink-2);
+}
+.folio::before,
+.folio::after {
+  content: '';
+  display: inline-block;
+  width: 18px;
+  height: 1px;
+  background: var(--ink-3);
+  vertical-align: middle;
+  margin: 0 8px;
+}
+
+.page-body {
+  position: absolute;
+  top: 60px;
+  bottom: 56px;
+  overflow: hidden;
+  text-align: justify;
+}
+.page.left .page-body {
+  left: 52px;
+  right: 64px;
+}
+.page.right .page-body {
+  left: 64px;
+  right: 52px;
+}
+.one-up .page.right .page-body {
+  left: 58px;
+  right: 58px;
+}
+.page.bare .page-body {
+  inset: 0;
+}
+
+/* ── Type ────────────────────────────────────────────────────── */
+.page p {
+  margin: 0 0 0.5em;
+}
+.page h3 {
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 22px;
+  line-height: 1.1;
+  margin: 0.55em 0 0.2em;
+  color: var(--ink);
+}
+.page h3.first {
+  margin-top: 0;
+}
+.page b {
+  font-weight: normal;
+  color: var(--blood-ink);
+}
+.center {
+  text-align: center;
+}
+.small {
+  font-size: 14px;
+}
+.faded {
+  color: var(--ink-2);
+  font-style: italic;
+}
+
+.chapter {
+  text-align: center;
+  margin: 2px 0 12px;
+}
+.chapter-n {
+  font-style: italic;
+  font-size: 14.5px;
+  color: var(--ink-2);
+  margin: 0 !important;
+}
+.chapter h2 {
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 44px;
+  line-height: 1;
+  margin: 2px 0 4px;
+  color: var(--ink);
+}
+.chapter h2::first-letter {
+  color: var(--blood-ink);
+}
+.flourish {
+  display: block;
+  width: 180px;
+  height: 14px;
+  margin: 0 auto;
+  color: var(--ink-2);
+}
+.flourish.wide {
+  width: 260px;
+}
+.fleuron {
+  display: block;
+  width: 60px;
+  height: 20px;
+  margin: 14px auto 0;
+  color: var(--ink-2);
+}
+
+/* A drop cap opens the first paragraph of a chapter. */
+.lead {
+  display: flow-root;
+}
+.lead::first-letter {
+  float: left;
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 3.55em;
+  line-height: 0.82;
+  margin: 0.08em 0.08em 0 0;
+  color: var(--blood-ink);
+}
+
+.note {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin: 12px 0 0;
+  font-style: italic;
+  font-size: 14.5px;
+  color: var(--ink-2);
+  text-align: left;
+}
+.note .manicule {
+  flex: none;
+  color: var(--blood-ink);
+  transform: translateY(2px);
+}
+.note p {
+  margin: 0 !important;
+}
+
+.inventory {
+  margin: 0 0 4px;
+  padding-left: 20px;
+}
+.inventory li {
+  margin: 0 0 1px;
+}
+
+.steps {
+  list-style: none;
+  counter-reset: step;
+  padding: 0;
+  margin: 2px 0 8px;
+}
+.steps li {
+  counter-increment: step;
+  position: relative;
+  padding-left: 30px;
+  margin-bottom: 4px;
+}
+.steps li::before {
+  content: counter(step, upper-roman) '.';
+  position: absolute;
+  left: 0;
+  width: 24px;
+  text-align: right;
+  font-family: 'Grenze Gotisch', serif;
+  color: var(--blood-ink);
+}
+.steps.tight li {
+  margin-bottom: 2px;
+}
+
+.rules-list {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 8px;
+}
+.rules-list li {
+  position: relative;
+  padding-left: 22px;
+  margin-bottom: 4px;
+}
+.rules-list li::before {
+  content: '❧';
+  position: absolute;
+  left: 0;
+  top: -1px;
+  color: var(--blood-ink);
+  font-family: 'Times New Roman', serif;
+}
+
+/* ── Plates ──────────────────────────────────────────────────── */
+.plate {
+  margin: 8px auto 10px;
+}
+.plate.float-left {
+  float: left;
+  margin: 4px 16px 6px 0;
+}
+.plate.float-right {
+  float: right;
+  margin: 4px 0 6px 16px;
+}
+.plate-frame {
+  position: relative;
+  padding: 4px;
+  background: #1a1013;
+  box-shadow:
+    0 0 0 1px rgba(43, 29, 21, 0.75),
+    0 0 0 4px var(--page),
+    0 0 0 5px rgba(43, 29, 21, 0.38),
+    0 3px 8px 4px rgba(60, 36, 18, 0.18);
+}
+.plate-frame img,
+.plate-frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.plate-frame::after {
+  /* the plate sits a little into the paper */
+  content: '';
+  position: absolute;
+  inset: 4px;
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+.plate figcaption {
+  margin-top: 8px;
+  font-style: italic;
+  font-size: 13.5px;
+  line-height: 1.3;
+  color: var(--ink-2);
+  text-align: center;
+  hyphens: manual;
+}
+.plate.float-left figcaption,
+.plate.float-right figcaption {
+  text-align: left;
+}
+.plate-n {
+  font-style: normal;
+  font-family: 'Grenze Gotisch', serif;
+  color: var(--ink);
+}
+
+.callout,
+.callout-key {
+  display: inline-grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 13px;
+  line-height: 1;
+  color: #f1e4c6;
+  background: radial-gradient(circle at 35% 30%, #b13a2a, #7a1d12 70%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.callout {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 1.5px rgba(241, 228, 198, 0.85), 0 2px 5px rgba(0, 0, 0, 0.8);
+  z-index: 1;
+}
+.callout-key {
+  width: 18px;
+  height: 18px;
+  font-size: 11.5px;
+  margin-right: 4px;
+  vertical-align: 1px;
+  text-indent: 0;
+}
+.legend {
+  list-style: none;
+  padding: 0;
+  margin: 2px 0 6px;
+  columns: 2;
+  column-gap: 18px;
+  font-size: 13.5px;
+  line-height: 1.3;
+  text-align: left;
+}
+.legend li {
+  break-inside: avoid;
+  margin-bottom: 5px;
+  padding-left: 23px;
+  text-indent: -23px;
+}
+.after-plate {
+  margin-top: 4px;
+}
+
+/* ── Tables ──────────────────────────────────────────────────── */
+.page table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 4px 0 10px;
+  text-align: left;
+}
+.page td,
+.page th {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: middle;
+}
+.page tr:first-child td {
+  border-top: 1px solid var(--rule);
+}
+.page thead th {
+  font-weight: normal;
+  font-style: italic;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  border-top: 0;
+}
+.page thead + tbody tr:first-child td {
+  border-top: 1px solid var(--ink-3);
+}
+
+.tiles .sw {
+  width: 36px;
+  padding-left: 0;
+}
+.swatch {
+  display: block;
+}
+.tiles .name {
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 18px;
+}
+.tiles .yield {
+  white-space: nowrap;
+}
+.tiles .yield svg {
+  vertical-align: -3px;
+  margin-right: 3px;
+}
+
+.ledger-table td,
+.ledger-table th {
+  text-align: center;
+}
+.ledger-table .name {
+  text-align: left;
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 18px;
+}
+.ledger-table.points {
+  width: 76%;
+  margin-left: auto;
+  margin-right: auto;
+}
+.ledger-table.points td:last-child {
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 18px;
+  width: 50px;
+  color: var(--blood-ink);
+}
+.ledger-table.scrolls .qty {
+  width: 28px;
+  font-family: 'Grenze Gotisch', serif;
+  color: var(--blood-ink);
+}
+.ledger-table.scrolls .name {
+  white-space: nowrap;
+  font-size: 17px;
+}
+.ledger-table.scrolls .text {
+  text-align: left;
+  font-size: 14.5px;
+  font-style: italic;
+  line-height: 1.25;
+}
+.ledger-table.compact {
+  margin-top: 12px;
+}
+
+.cost {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+  vertical-align: -3px;
+}
+
+.prices td {
+  border: 0 !important;
+  padding: 7px 2px;
+}
+.prices .name {
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 21px;
+  white-space: nowrap;
+  width: 1%;
+}
+.prices .leader {
+  border-bottom: 1.5px dotted var(--ink-3) !important;
+  min-width: 20px;
+  transform: translateY(-9px);
+}
+.prices .cost-cell {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}
+.prices .what {
+  width: 1%;
+  white-space: nowrap;
+  font-style: italic;
+  font-size: 14.5px;
+  color: var(--ink-2);
+  padding-left: 12px;
+}
+
+.potions td {
+  padding: 5px 4px;
+}
+.potions .vial {
+  width: 40px;
+  text-align: center;
+}
+.potion-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.potion-head b {
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 18px;
+  color: var(--ink);
+}
+.potions .text {
+  font-size: 14.5px;
+  font-style: italic;
+  line-height: 1.25;
+  color: var(--ink-2);
+}
+
+/* ── Number tokens and coven seals ───────────────────────────── */
+.tokens {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  margin: 2px 0 8px;
+}
+.token {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #f6eedb, #e2d4b2);
+  box-shadow: 0 0 0 1px rgba(43, 29, 21, 0.55), 0 1px 2px rgba(43, 29, 21, 0.4);
+  line-height: 1;
+  padding-top: 3px;
+}
+.token span {
+  font-size: 15px;
+}
+.token i {
+  display: flex;
+  gap: 1.5px;
+  margin-top: 1px;
+}
+.token i b {
+  color: inherit;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.token.red {
+  color: var(--blood-ink);
+}
+
+.covens {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 4px;
+  display: flex;
+  justify-content: space-between;
+}
+.covens li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 25%;
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 15px;
+  text-align: center;
+  line-height: 1.05;
+}
+
+/* ── Pacts ───────────────────────────────────────────────────── */
+.pact-group {
+  margin-top: 8px;
+}
+.pact-group:first-child {
+  margin-top: 0;
+}
+.pact-group h4 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: normal;
+  font-style: italic;
+  font-size: 15px;
+  color: var(--ink-2);
+  margin: 0 0 6px;
+}
+.pact-group h4::before,
+.pact-group h4::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+.pacts {
+  margin: 0;
+}
+.pact {
+  margin-bottom: 9px;
+}
+.pact dt {
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 19px;
+  line-height: 1.1;
+  color: var(--blood-ink);
+}
+.pact dd {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.33;
+}
+.pact .gloss {
+  font-style: italic;
+  color: var(--ink-2);
+  font-size: 14.5px;
+}
+
+/* ── The endpaper, the title page and the colophon ───────────── */
+.page.endpaper {
+  background-color: #2b141b;
+  background-image:
+    radial-gradient(circle at 25% 25%, rgba(179, 146, 85, 0.13) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 75% 75%, rgba(179, 146, 85, 0.13) 0 2px, transparent 2.5px),
+    radial-gradient(ellipse 80% 60% at 30% 30%, rgba(120, 52, 62, 0.35), transparent 70%),
+    linear-gradient(160deg, #3a1a22, #1f0c12);
+  background-size: 28px 28px, 28px 28px, 100% 100%, 100% 100%;
+  box-shadow: inset -26px 0 34px -22px rgba(0, 0, 0, 0.7);
+}
+.bookplate {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%) rotate(-1.2deg);
+  width: 330px;
+  padding: 26px 28px 24px;
+  text-align: center;
+  background: var(--page);
+  box-shadow: 0 0 0 1px rgba(43, 29, 21, 0.6), inset 0 0 0 6px var(--page), inset 0 0 0 7px rgba(43, 29, 21, 0.5), 0 6px 16px rgba(0, 0, 0, 0.5);
+  font-style: italic;
+  color: var(--ink-2);
+}
+.bookplate .ex {
+  font-family: 'Grenze Gotisch', serif;
+  font-style: normal;
+  font-size: 36px;
+  color: var(--ink);
+  margin: 0 0 4px;
+  line-height: 1;
+}
+.bookplate .flourish {
+  margin-bottom: 12px;
+}
+.bookplate .blank-line {
+  height: 30px;
+  border-bottom: 1px solid var(--ink-3);
+  margin: 0 10px 10px;
+}
+
+.title-block {
+  position: absolute;
+  inset: 56px 64px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.title-block .above {
+  font-style: italic;
+  font-size: 19px;
+  color: var(--ink-2);
+  margin: 10px 0 0;
+}
+.title-block h1 {
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 104px;
+  line-height: 0.95;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+  margin: 4px 0 6px;
+}
+.title-block h1::first-letter {
+  color: var(--blood-ink);
+}
+.title-block .subtitle {
+  font-style: italic;
+  font-size: 18px;
+  margin: 0 0 10px;
+}
+.frontispiece {
+  margin: 20px 0 18px;
+  width: 400px;
+  aspect-ratio: 16 / 10;
+  padding: 5px;
+  background: #140b0e;
+  border-radius: 200px 200px 4px 4px / 130px 130px 4px 4px;
+  box-shadow: 0 0 0 1px rgba(43, 29, 21, 0.7), 0 0 0 5px var(--page), 0 0 0 6px rgba(43, 29, 21, 0.4);
+  overflow: hidden;
+}
+.frontispiece img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+  border-radius: 196px 196px 2px 2px / 126px 126px 2px 2px;
+}
+.title-block .for {
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 21px;
+  margin: 4px 0 0;
+}
+.title-block .how {
+  margin-top: auto;
+  font-style: italic;
+  font-size: 14px;
+  color: var(--ink-2);
+  max-width: 380px;
+}
+
+.colophon-block {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 70px 60px;
+  font-style: italic;
+  color: var(--ink-2);
+}
+.colophon-block .seals {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.colophon-block .explicit {
+  font-family: 'Grenze Gotisch', serif;
+  font-style: normal;
+  font-size: 30px;
+  color: var(--ink);
+  margin: 10px 0 4px;
+}
+.back {
+  margin-top: 28px;
+  font-family: 'Grenze Gotisch', serif;
+  font-style: normal;
+  font-size: 22px;
+  color: var(--candle-paper);
+  background: var(--ink);
+  padding: 6px 26px 8px;
+  text-decoration: none;
+  clip-path: polygon(1% 12%, 5% 0, 96% 5%, 100% 30%, 99% 90%, 94% 100%, 3% 95%, 0 70%);
+}
+.back:hover {
+  background: #47301f;
+}
+
+/* ── Contents ───────────────────────────────────────────────── */
+.contents-title {
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 40px;
+  text-align: center;
+  line-height: 1;
+  margin: 6px 0 4px !important;
+}
+.contents,
+.contents ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.contents {
+  margin-top: 16px;
+}
+.chapter-line {
+  margin-bottom: 9px;
+}
+.contents button {
+  display: flex;
+  align-items: baseline;
+  width: 100%;
+  text-align: left;
+  padding: 1px 0;
+}
+.contents button:hover .title {
+  text-decoration: underline;
+  text-decoration-color: var(--ink-3);
+  text-underline-offset: 3px;
+}
+.contents button:focus-visible {
+  outline: 1.5px dashed var(--ink);
+  outline-offset: 2px;
+}
+.contents .numeral {
+  width: 40px;
+  flex: none;
+  font-family: 'Grenze Gotisch', serif;
+  color: var(--blood-ink);
+  font-size: 18px;
+}
+.contents .chapter-line > ol > li:first-child .title {
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 21px;
+}
+.contents .sub button {
+  padding-left: 40px;
+  font-style: italic;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.contents .back-matter .title {
+  padding-left: 40px;
+}
+.contents .leader {
+  flex: 1;
+  border-bottom: 1.5px dotted var(--ink-3);
+  margin: 0 8px;
+  transform: translateY(-4px);
+}
+.contents .num {
+  font-family: 'Grenze Gotisch', serif;
+  font-size: 17px;
+  min-width: 18px;
+  text-align: right;
+}
+
+/* ── A turn at a glance; the words ──────────────────────────── */
+.glance,
+.words {
+  display: grid;
+  margin: 12px 0 0;
+  text-align: left;
+}
+.glance {
+  grid-template-columns: 82px 1fr;
+  row-gap: 0;
+}
+.words {
+  grid-template-columns: 152px 1fr;
+}
+.glance dt,
+.words dt {
+  font-family: 'Grenze Gotisch', serif;
+  color: var(--blood-ink);
+  font-size: 18px;
+  line-height: 1.25;
+  padding: 5px 0;
+  border-top: 1px solid var(--rule);
+}
+.glance dd,
+.words dd {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.32;
+  padding: 6px 0;
+  border-top: 1px solid var(--rule);
+}
+.words dt {
+  font-size: 17px;
+}
+.price-lines {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  row-gap: 2px;
+}
+.price-lines .nm {
+  font-style: italic;
+}
+
+/* ── Thumb tabs ─────────────────────────────────────────────── */
+.tab {
+  position: absolute;
+  width: 46px;
+  height: 62px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  background: linear-gradient(90deg, #cdbd99, #e0d3b5);
+  color: var(--ink);
+  font-family: 'Grenze Gotisch', serif;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  transition: transform 0.2s, background 0.2s;
+  z-index: -1;
+}
+.tab.on-right {
+  left: calc(100% - 12px);
+  border-radius: 0 7px 7px 0;
+  padding-left: 10px;
+}
+.tab.on-left {
+  right: calc(100% - 12px);
+  border-radius: 7px 0 0 7px;
+  padding-right: 10px;
+  background: linear-gradient(270deg, #cdbd99, #e0d3b5);
+}
+.tab .numeral {
+  font-size: 13px;
+  color: var(--blood-ink);
+  line-height: 1;
+}
+.tab .label {
+  font-size: 12.5px;
+  line-height: 1;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.tab.on-right:hover,
+.tab.on-right:focus-visible {
+  transform: translateX(5px);
+}
+.tab.on-left:hover,
+.tab.on-left:focus-visible {
+  transform: translateX(-5px);
+}
+.tab.here {
+  background: #efe4c9;
+}
+.tab:focus-visible {
+  outline: 1.5px dashed var(--candle-paper);
+  outline-offset: 2px;
+}
+
+/* ── Turning a leaf ─────────────────────────────────────────── */
+.leaf {
+  position: absolute;
+  top: 0;
+  width: 600px;
+  height: 840px;
+  transform-style: preserve-3d;
+  z-index: 5;
+  animation-timing-function: cubic-bezier(0.45, 0.05, 0.3, 1);
+  animation-fill-mode: both;
+  pointer-events: none;
+}
+.leaf.on-right {
+  left: 600px;
+  transform-origin: 0 50%;
+}
+.leaf.single.on-right {
+  left: 0;
+}
+.leaf.on-left {
+  left: 0;
+  transform-origin: 100% 50%;
+}
+.leaf.forward {
+  animation-name: turn-forward;
+}
+.leaf.back.on-left {
+  animation-name: turn-back;
+}
+.leaf.single.back {
+  animation-name: unturn;
+}
+@keyframes turn-forward {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(-180deg); }
+}
+@keyframes turn-back {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(180deg); }
+}
+@keyframes unturn {
+  from { transform: rotateY(-180deg); }
+  to { transform: rotateY(0deg); }
+}
+.face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.face.back {
+  transform: rotateY(180deg);
+}
+/* The page darkens as it stands up off the book, and catches the light going over. */
+.face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: inherit;
+  animation-name: leaf-shade;
+}
+@keyframes leaf-shade {
+  0% { background: rgba(30, 16, 6, 0); }
+  50% { background: rgba(30, 16, 6, 0.32); }
+  100% { background: rgba(30, 16, 6, 0); }
+}
+.is-turning .corner {
+  display: none;
+}
+
+/* ── Page corners: lift on hover, turn on click ─────────────── */
+.corner {
+  position: absolute;
+  bottom: 0;
+  width: 64px;
+  height: 64px;
+  z-index: 4;
+}
+.corner span {
+  position: absolute;
+  bottom: 0;
+  width: 26px;
+  height: 26px;
+  transition: width 0.18s, height 0.18s;
+}
+.corner-right {
+  right: 0;
+}
+.corner-right span {
+  right: 0;
+  background: linear-gradient(315deg, transparent 50%, #efe5cc 50%, #cfc09f 100%);
+  box-shadow: -2px -2px 4px rgba(60, 36, 18, 0.25);
+  border-radius: 6px 0 0 0;
+}
+.corner-left {
+  left: 0;
+}
+.corner-left span {
+  left: 0;
+  background: linear-gradient(45deg, transparent 50%, #efe5cc 50%, #cfc09f 100%);
+  box-shadow: 2px -2px 4px rgba(60, 36, 18, 0.25);
+  border-radius: 0 6px 0 0;
+}
+.corner:hover span,
+.corner:focus-visible span {
+  width: 52px;
+  height: 52px;
+}
+.corner:focus-visible {
+  outline: none;
+}
+
+/* ── Under the book ─────────────────────────────────────────── */
+.turners {
+  position: absolute;
+  left: 64px;
+  right: 64px;
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  font-style: italic;
+  font-size: 19px;
+  color: var(--candle-paper);
+}
+.turners button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  text-shadow: 0 1px 3px #000;
+}
+.turners button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.turners button:hover:not(:disabled) {
+  color: #f3e6c4;
+}
+.turners button:focus-visible {
+  outline: 1.5px dashed var(--candle-paper);
+  outline-offset: 2px;
+}
+.turners .where {
+  margin-left: auto;
+  margin-right: auto;
+  font-size: 16px;
+  opacity: 0.7;
+}
+.turners .contents-link {
+  font-size: 17px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .candle-pool {
+    animation: none;
+  }
+  .leaf {
+    display: none;
+  }
+}
+
+.tools-list {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0 0;
+  columns: 1;
+}
+.tools-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 0;
+  font-size: 15.5px;
+  color: var(--ink);
+}
+.tools-list svg {
+  flex: none;
+  color: var(--ink-2);
+}

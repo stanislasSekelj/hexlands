@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AWARD_INFO, CONTROLLER_INFO, COVEN_INFO, DEV_INFO, PACT_INFO, PIECE_INFO, POTION_INFO, RESOURCE_INFO, STEP_HINT } from '../../content';
+import { AWARD_INFO, CONTROLLER_INFO, COVEN_INFO, DEV_INFO, PACT_INFO, PIECE_INFO, POTION_INFO, RESOURCE_INFO, RULES_URL, STEP_HINT } from '../../content';
 import {
   bagTotal,
   canAfford,
@@ -207,6 +207,9 @@ export function Ledger({
                 <ToolIcon tool={fastBots ? 'paceFast' : 'pace'} />
               </button>
             )}
+            <a className="tool" href={RULES_URL} target="_blank" rel="noopener" aria-label="The rules, in a new tab" title="The book of rules (opens in a new tab)">
+              <ToolIcon tool="rules" />
+            </a>
             <button className="tool" aria-label="Leave the table" title="Leave the table" onClick={() => confirm(LEAVE_TEXT[session.kind]) && onQuit()}>
               <ToolIcon tool="leave" />
             </button>
